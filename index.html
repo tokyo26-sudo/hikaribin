@@ -3,148 +3,524 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ひかり便 v0.5</title>
+<meta name="theme-color" content="#2b322a">
+<title>ひかり便 v0.9</title>
 <style>
-  :root{--bg:#f6f4ee;--ink:#222;--sub:#777;--acc:#e8a317;--acc2:#2a7de1;--ok:#2aa36b;--card:#fff;--line:#ddd}
-  *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
-  header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#222;color:#fff}
-  header h1{font-size:18px;margin:0;letter-spacing:.05em}
-  header h1 span{color:var(--acc)}
-  header .ver{font-size:11px;color:#aaa}
-  .tabs{display:flex;margin-left:auto;gap:4px}
-  .tabs button{background:#444;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:15px}
-  .tabs button.on{background:var(--acc);color:#222;font-weight:bold}
-  main{max-width:760px;margin:0 auto;padding:12px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
-  .card h2{font-size:15px;margin:0 0 8px}
-  .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
-  .row .lbl{width:5.5em;font-size:13px;color:var(--sub)}
-  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-  .seg button{border:0;background:#fff;padding:7px 10px;font-size:13px;border-right:1px solid var(--line)}
-  .seg button:last-child{border-right:0}
-  .seg button.on{background:var(--acc2);color:#fff}
-  .big{font-size:17px;padding:12px 20px;border:0;border-radius:10px;background:var(--acc);color:#222;font-weight:bold}
-  .big:disabled{opacity:.4}
-  .btn{font-size:14px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
-  .files{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-  .fi{width:96px;font-size:11px;text-align:center;word-break:break-all;position:relative}
-  .fi .th{width:96px;height:72px;border-radius:6px;background:#eee center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:12px;color:#888}
-  .fi .x{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#333;color:#fff;font-size:12px}
-  .est{font-size:14px;margin-top:8px}
-  .warn{color:#c0392b;font-weight:bold}
-  .note{font-size:12px;color:var(--sub);line-height:1.6}
-  /* 送信中 */
-  #sendView{position:fixed;inset:0;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:10}
-  #sendView.on{display:flex}
-  #qrCanvas{image-rendering:pixelated;max-width:96vw;max-height:80vh}
-  #sendInfo{font-size:14px;color:#333;margin:8px;font-variant-numeric:tabular-nums}
-  #sendView .ctl{display:flex;gap:8px}
-  /* 受信 */
-  .camwrap{position:relative;background:#000;border-radius:10px;overflow:hidden}
-  .camwrap video{width:100%;display:block}
-  .camwrap video.mirror{transform:scaleX(-1)}
-  .camwrap .flash{position:absolute;inset:0;border:6px solid transparent;pointer-events:none;border-radius:10px;transition:border-color .15s}
-  .camwrap .flash.hit{border-color:var(--ok)}
-  .meter{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
-  .meter div{background:#222;color:#fff;border-radius:8px;padding:6px 8px;text-align:center}
-  .meter b{display:block;font-size:20px;color:var(--acc);font-variant-numeric:tabular-nums}
-  .meter small{font-size:11px;color:#bbb}
-  #grid{display:flex;flex-wrap:wrap;gap:2px;margin:6px 0}
-  #grid i{width:var(--cs,10px);height:var(--cs,10px);background:#ddd;border-radius:2px}
-  #grid i.ok{background:var(--ok)}
-  .bar{height:10px;background:#ddd;border-radius:5px;overflow:hidden}
-  .bar>div{height:100%;width:0;background:var(--ok);transition:width .2s}
-  .got{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
-  .got img{width:80px;height:60px;object-fit:cover;border-radius:6px;background:#eee}
-  .got .nm{flex:1;font-size:13px;word-break:break-all}
-  .hidden{display:none!important}
+@font-face{font-family:DSEG7;src:url(data:font/woff2;base64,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) format('woff2');font-display:block}
+@font-face{font-family:DSEG14;src:url(data:font/woff2;base64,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) format('woff2');font-display:block}
+:root{
+  --olive:#4b5646;--olive2:#5c6956;--olive3:#2c3329;--cream:#e9e0c9;--cream2:#cfc5aa;
+  --red:#c0261d;--red2:#7d140f;--amber:#ffad2e;--green:#69ff8c;--phos:#0a170c;--ink:#141712;
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --jp:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--jp);color:var(--cream);
+  background:var(--noise),repeating-linear-gradient(90deg,#20261f 0 2px,#232a22 2px 5px);background-color:#20261f}
+button,select{font-family:inherit}
+.hidden{display:none!important}
+
+/* ---------- 銘板（ヘッダ） ---------- */
+header{position:sticky;top:0;z-index:5;padding:8px 12px 8px;
+  background:var(--noise),linear-gradient(#3a4236,#2b322a);border-bottom:3px solid #11140f;box-shadow:0 4px 10px #0008}
+.nameplate{display:flex;align-items:center;gap:10px}
+.emblem{width:46px;height:46px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e44,#8a120c 70%);
+  box-shadow:inset 0 -3px 6px #0006,0 0 0 3px #1a1d17,0 0 0 5px #b9ad8c;display:grid;place-items:center}
+.emblem svg{width:30px;height:30px}
+.title{line-height:1}
+.title b{font-size:26px;letter-spacing:.12em;color:var(--cream);text-shadow:0 2px 0 #000}
+.title b span{color:var(--amber)}
+.title small{display:block;font-size:10px;letter-spacing:.22em;color:#b9ad8c;margin-top:4px}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pwr{display:flex;flex-direction:column;align-items:center;font-size:9px;color:#b9ad8c;letter-spacing:.1em}
+.lamp{width:14px;height:14px;border-radius:50%;background:#3a1210;box-shadow:inset 0 2px 3px #000,0 0 0 2px #111}
+.lamp.g.on{background:radial-gradient(circle at 40% 35%,#dfffe5,#36e060 45%,#0d6b26);box-shadow:0 0 10px #3f6,0 0 0 2px #111}
+.lamp.r.on{background:radial-gradient(circle at 40% 35%,#ffe0dc,#ff3b2b 45%,#7d140f);box-shadow:0 0 12px #f43,0 0 0 2px #111}
+.lamp.a.on{background:radial-gradient(circle at 40% 35%,#fff1cf,#ffad2e 45%,#7a4a00);box-shadow:0 0 10px #fa3,0 0 0 2px #111}
+.lamp.blink{animation:blink .5s steps(1) infinite}
+@keyframes blink{50%{opacity:.25}}
+/* レバースイッチ */
+.lever{width:34px;height:46px;border-radius:6px;border:0;padding:0;position:relative;
+  background:linear-gradient(#1b1f19,#2d332a);box-shadow:inset 0 0 0 2px #0c0e0b,0 1px 0 #555}
+.lever::before{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:radial-gradient(#ddd,#777)}
+.lever::after{content:"";position:absolute;left:50%;width:8px;height:20px;margin-left:-4px;border-radius:4px;
+  background:linear-gradient(90deg,#999,#eee,#888);top:3px;transition:top .12s}
+.lever.off::after{top:23px}
+.lever-l{font-size:9px;color:#b9ad8c;text-align:center;letter-spacing:.1em;margin-top:2px}
+
+/* モード切替キー */
+.modes{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.mode{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:5px;padding:5px 12px;color:#222;cursor:pointer;
+  background:linear-gradient(#efe7d2,#cbc0a3);box-shadow:0 3px 0 #6e6550,0 4px 6px #0008;transition:transform .06s,box-shadow .06s}
+.mode b{font-size:15px;letter-spacing:.15em}
+.mode small{font-size:9px;letter-spacing:.12em;color:#5a5240}
+.mode .lamp{width:9px;height:9px;flex:none}
+.mode.on{transform:translateY(3px);box-shadow:0 0 0 #6e6550,0 1px 2px #0008;background:linear-gradient(#ddd3b9,#bfb495)}
+
+main{max-width:600px;margin:0 auto;padding:12px 10px 40px}
+
+/* ---------- 鉄板パネル ---------- */
+.panel{position:relative;margin:0 0 14px;padding:30px 14px 14px;border-radius:6px;
+  background:
+    radial-gradient(circle at 11px 11px,#c9c4b4 0 2.5px,#4a4a40 3px,transparent 4px),
+    radial-gradient(circle at calc(100% - 11px) 11px,#c9c4b4 0 2.5px,#4a4a40 3px,transparent 4px),
+    radial-gradient(circle at 11px calc(100% - 11px),#c9c4b4 0 2.5px,#4a4a40 3px,transparent 4px),
+    radial-gradient(circle at calc(100% - 11px) calc(100% - 11px),#c9c4b4 0 2.5px,#4a4a40 3px,transparent 4px),
+    var(--noise),linear-gradient(160deg,var(--olive2),var(--olive) 60%,#434d3f);
+  box-shadow:inset 0 1px 0 #ffffff22,inset 0 -2px 0 #0004,0 0 0 2px #151912,0 6px 14px #000a}
+.plate{position:absolute;top:-1px;left:50%;transform:translateX(-50%);white-space:nowrap;
+  background:linear-gradient(#202420,#0d0f0c);color:#e9e0c9;padding:4px 14px 5px;border-radius:0 0 5px 5px;
+  font-size:12px;font-weight:bold;letter-spacing:.25em;box-shadow:0 2px 0 #000,inset 0 -1px 0 #333}
+.plate i{font-style:normal;font-size:9px;color:#9f967b;margin-left:8px;letter-spacing:.15em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:9px 0}
+.lbl{min-width:5.2em;font-size:11px;font-weight:bold;color:var(--ink);background:var(--cream2);
+  padding:3px 6px;border-radius:2px;box-shadow:inset 0 0 0 1px #8b8268;letter-spacing:.08em}
+.lbl i{display:block;font-style:normal;font-size:8px;color:#5a5240;letter-spacing:.12em}
+
+/* ベークライトのキー */
+.keys{display:inline-flex;gap:4px;flex-wrap:wrap}
+.keys button,.key{position:relative;border:0;border-radius:4px;padding:8px 9px 8px 20px;font-size:13px;font-weight:bold;color:#222;cursor:pointer;
+  background:linear-gradient(#efe7d2,#cfc4a7);box-shadow:0 3px 0 #6e6550,0 4px 5px #0007;transition:transform .05s,box-shadow .05s}
+.keys button::before,.key::before{content:"";position:absolute;left:7px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#4b3a14;box-shadow:inset 0 1px 1px #000}
+.keys button.on{transform:translateY(3px);box-shadow:0 0 0 #6e6550,0 1px 2px #0007;background:linear-gradient(#ddd3b9,#c4b998)}
+.keys button.on::before{background:radial-gradient(circle at 40% 35%,#fff1cf,#ffad2e 50%,#7a4a00);box-shadow:0 0 6px #fa3}
+.key.on::before{background:radial-gradient(circle at 40% 35%,#ffe0dc,#ff3b2b 50%,#7d140f);box-shadow:0 0 6px #f43}
+.key:active{transform:translateY(3px);box-shadow:0 0 0 #6e6550}
+.key:disabled{opacity:.45}
+.key.dark{background:linear-gradient(#3b4137,#22271f);color:var(--cream);box-shadow:0 3px 0 #0b0d0a,0 4px 5px #0007}
+.key.dark::before{background:#222}
+select.key{appearance:none;-webkit-appearance:none;padding-right:12px;max-width:100%}
+
+/* VFD 表示 */
+.vfds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.vfd{background:linear-gradient(#070806,#11140e);border-radius:4px;padding:7px 8px 5px;text-align:right;
+  box-shadow:inset 0 2px 6px #000,0 0 0 2px #0b0d0a,0 1px 0 2px #ffffff18}
+.vfd .d{position:relative;display:inline-block;font-family:DSEG7,monospace;font-size:22px;color:var(--amber);text-shadow:0 0 6px #ff8c0099,0 0 14px #ff6a0055}
+.vfd .d::before{content:attr(data-g);position:absolute;right:0;top:0;color:#ffad2e;opacity:.09;text-shadow:none}
+.vfd .u{display:block;font-size:9px;color:#8f866c;letter-spacing:.12em;margin-top:3px}
+.vfd.g .d{color:var(--green);text-shadow:0 0 6px #3f6a,0 0 14px #3f63}
+.d14{font-family:DSEG14,monospace}
+
+/* 発射ボタン（送信開始） */
+.launch{display:block;width:100%;margin-top:12px;padding:10px;border-radius:10px;border:0;
+  background:repeating-linear-gradient(-45deg,#e8b400 0 12px,#151515 12px 24px);box-shadow:0 6px 12px #000a}
+.launch span{display:block;border-radius:8px;padding:14px 10px 12px;color:#fff;
+  background:radial-gradient(ellipse at 50% 20%,#ff6b5c,var(--red) 50%,var(--red2));box-shadow:inset 0 -5px 0 #5a0d09,0 4px 0 #3a0806;
+  transition:transform .06s,box-shadow .06s}
+.launch b{display:block;font-size:24px;letter-spacing:.35em;text-shadow:0 2px 0 #5a0d09}
+.launch small{font-size:11px;letter-spacing:.4em;opacity:.85}
+.launch:active span{transform:translateY(4px);box-shadow:inset 0 -1px 0 #5a0d09,0 0 0 #3a0806}
+.launch:disabled{filter:grayscale(.8) brightness(.6)}
+
+/* 荷物札 */
+.cargo{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.tag{position:relative;width:104px;background:#d9c79a;color:#3b3220;border-radius:3px 3px 3px 3px;padding:6px;font-size:10px;
+  box-shadow:0 3px 6px #0008;transform:rotate(var(--r,0deg));clip-path:polygon(14px 0,100% 0,100% 100%,0 100%,0 14px)}
+.tag .th{height:66px;background:#8a7b55 center/cover no-repeat;border:2px solid #3b3220;display:grid;place-items:center;font-size:26px}
+.tag .nm{margin-top:4px;word-break:break-all;line-height:1.25;max-height:2.6em;overflow:hidden}
+.tag .no{font-family:DSEG7;font-size:10px;color:#8a1b12}
+.tag .x{position:absolute;right:3px;top:3px;width:22px;height:22px;border:0;border-radius:50%;background:#3b3220;color:#d9c79a;font-size:12px}
+.note{font-size:11px;color:#c9c0a5;line-height:1.7;margin:10px 2px 0}
+.warn{color:#ff7a6b}
+
+/* ---------- 送信中 ---------- */
+#sendView{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:space-between;
+  background:var(--noise),#1d221b;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+#sendView.on{display:flex}
+.tx-top,.tx-bot{width:100%;max-width:600px;display:flex;align-items:center;gap:8px;padding:8px 4px}
+.onair{display:flex;align-items:center;gap:8px;font-weight:bold;letter-spacing:.2em;font-size:14px}
+.onair small{display:block;font-size:9px;color:#b9ad8c;letter-spacing:.25em}
+.qrframe{background:#fff;padding:0;border-radius:4px;box-shadow:0 0 0 6px #0c0e0b,0 0 0 9px #8b8268,0 0 40px #fff3}
+#qrCanvas{display:block;image-rendering:pixelated}
+.tx-bot .vfds{flex:1}
+.tx-meter{width:118px;flex:none}
+.tx-meter canvas{width:100%;display:block}
+
+/* ---------- 受信機 ---------- */
+.scope{position:relative;aspect-ratio:1/1;max-height:62vh;margin:0 auto;border-radius:22px;overflow:hidden;background:#020502;
+  box-shadow:0 0 0 8px #11140f,0 0 0 10px #6e6550,inset 0 0 40px #000}
+.scope video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.35) brightness(1.05)}
+.scope video.mirror{transform:scaleX(-1)}
+.scope .tint{position:absolute;inset:0;background:#2bff6a;mix-blend-mode:multiply;opacity:.9;pointer-events:none}
+.scope .lines{position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(#0000 0 2px,#0006 2px 3px),radial-gradient(ellipse at center,#0000 55%,#000c 100%)}
+.scope canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scope .idle{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#3f9e55;font-size:13px;letter-spacing:.3em;
+  background:radial-gradient(ellipse,#0b2410,#020502 70%)}
+.scope .idle b{display:block;font-size:20px;color:#5bd877;text-shadow:0 0 8px #3f6}
+.scope .idle span{animation:blink 1.2s steps(1) infinite}
+.engine{font-size:10px;color:#b9ad8c;text-align:center;margin-top:12px;letter-spacing:.05em;min-height:1.2em}
+.chk{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--cream)}
+.chk input{width:20px;height:20px;accent-color:#c0261d}
+
+/* 計器 */
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.meter{background:#0c0e0b;border-radius:6px;padding:5px;box-shadow:inset 0 2px 5px #000,0 0 0 2px #0b0d0a}
+.meter canvas{width:100%;display:block;border-radius:3px}
+.radarwrap{position:relative;margin:12px auto 0;width:min(100%,420px);aspect-ratio:1/1;border-radius:50%;
+  box-shadow:0 0 0 8px #11140f,0 0 0 11px #8b8268,0 6px 14px #000a}
+.radarwrap canvas{width:100%;height:100%;display:block;border-radius:50%}
+.radar-c{position:absolute;left:0;right:0;bottom:18%;text-align:center;pointer-events:none}
+.radar-c .d{font-family:DSEG7;font-size:26px;color:var(--green);text-shadow:0 0 8px #3f6}
+.radar-c small{display:block;font-size:9px;color:#5bd877;letter-spacing:.3em}
+.radar-ch{position:absolute;left:0;right:0;top:16%;text-align:center;font-family:DSEG14;font-size:13px;color:#5bd877;text-shadow:0 0 6px #3f6;pointer-events:none;letter-spacing:.1em}
+.ledbar{display:grid;grid-template-columns:repeat(25,1fr);gap:2px;margin:14px 0 10px;padding:5px;background:#0c0e0b;border-radius:4px;box-shadow:inset 0 2px 4px #000}
+.ledbar i{height:12px;border-radius:2px;background:#1d2a1b}
+.ledbar i.on{background:linear-gradient(#b6ffc4,#2bd552);box-shadow:0 0 6px #3f6}
+.ledbar i.on.y{background:linear-gradient(#fff1b0,#ffbe2e);box-shadow:0 0 6px #fa3}
+.ledbar i.on.r{background:linear-gradient(#ffd0c8,#ff3b2b);box-shadow:0 0 6px #f43}
+/* テレタイプ */
+.tty{margin-top:12px;background:#ece3c6;color:#2a2416;border-radius:3px;padding:8px 10px 6px;font-family:ui-monospace,"Courier New",monospace;font-size:11px;line-height:1.55;
+  height:9.6em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;
+  background-image:repeating-linear-gradient(#0000 0 1.55em,#0000000d 1.55em 3.1em);box-shadow:inset 0 3px 6px #0005,0 0 0 2px #0b0d0a}
+.tty div{white-space:nowrap;overflow:hidden;flex:none}
+.tty div:last-child{animation:type .35s steps(24) both}
+.tty .ok{color:#1d6b2f}.tty .hd{color:#8a1b12;font-weight:bold}
+@keyframes type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.msg{margin-top:10px;font-size:12px;line-height:1.6;color:var(--cream)}
+.msg small{color:#b9ad8c}
+
+/* はんこ */
+.stamp{position:absolute;left:50%;top:44%;z-index:3;pointer-events:none;transform:translate(-50%,-50%) rotate(-14deg);
+  border:5px double #d6261c;color:#d6261c;border-radius:10px;padding:8px 16px 6px;text-align:center;background:#d6261c10;
+  mix-blend-mode:screen;opacity:0;filter:url(#rough)}
+.stamp{white-space:nowrap}
+.stamp b{display:block;font-size:34px;letter-spacing:.25em;line-height:1.1}
+.stamp small{display:block;font-size:12px;letter-spacing:.3em;font-weight:bold}
+.stamp .dt{font-family:DSEG7;font-size:12px;margin-top:4px;letter-spacing:.05em}
+.stamp.go{animation:stamp .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-14deg) scale(3)}60%{opacity:1}100%{opacity:.95;transform:translate(-50%,-50%) rotate(-14deg) scale(1)}}
+.shake{animation:shake .3s}
+@keyframes shake{20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,1px)}80%{transform:translate(1px,0)}}
+
+/* 受領票 */
+.receipt{position:relative;display:flex;gap:10px;align-items:center;margin:12px 0;padding:10px;background:#efe6cf;color:#2a2416;border-radius:2px;
+  box-shadow:0 3px 8px #0008;transform:rotate(var(--r,0deg));
+  -webkit-mask:radial-gradient(circle 5px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 5px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.receipt img,.receipt .ic{width:74px;height:56px;object-fit:cover;border:2px solid #2a2416;flex:none;background:#bbb;display:grid;place-items:center;font-size:26px}
+.receipt .nm{flex:1;font-size:12px;word-break:break-all;line-height:1.35}
+.receipt .nm small{display:block;font-family:DSEG7;color:#8a1b12;font-size:10px;margin-bottom:2px}
+.receipt .key{padding:7px 8px 7px 18px;font-size:12px;text-decoration:none}
+.receipt .mini{position:absolute;right:8px;top:4px;color:#d6261c;font-size:9px;font-weight:bold;letter-spacing:.2em;border:1.5px solid #d6261c;padding:0 4px;transform:rotate(6deg);opacity:.8}
+/* ===== テーマ共通の追加 ===== */
+.knobwrap{display:flex;flex-direction:column;align-items:center}
+.knob{appearance:none;-webkit-appearance:none;border:0;border-radius:6px;font-size:11px;font-weight:bold;padding:7px 8px;max-width:96px;
+  background:linear-gradient(#3b4137,#22271f);color:var(--cream);box-shadow:inset 0 0 0 2px #0c0e0b,0 1px 0 #555}
+.sw-t{display:none}
+
+/* ================= ふつう ================= */
+body[data-theme=plain]{background:#f6f4ee;color:#222}
+[data-theme=plain] header{background:#222;border:0;box-shadow:none}
+[data-theme=plain] .emblem,[data-theme=plain] .pwr{display:none}
+[data-theme=plain] .title b{font-size:20px;letter-spacing:.05em;text-shadow:none;color:#fff}
+[data-theme=plain] .title b span{color:#e8a317}
+[data-theme=plain] .title small{color:#aaa;letter-spacing:.05em}
+[data-theme=plain] .knob{background:#444;color:#fff;box-shadow:none}
+[data-theme=plain] .lever-l{color:#aaa}
+[data-theme=plain] .lever{width:40px;height:32px;background:#444;box-shadow:none;border-radius:8px}
+[data-theme=plain] .lever::before,[data-theme=plain] .lever::after{display:none}
+[data-theme=plain] .sw-t,[data-theme=pc] .sw-t{display:block;font-size:16px;color:#fff}
+[data-theme=plain] .mode{background:#444;color:#fff;box-shadow:none;border-radius:8px;padding:7px 18px;transform:none}
+[data-theme=plain] .mode.on{background:#e8a317;color:#222}
+[data-theme=plain] .mode .lamp,[data-theme=plain] .mode small{display:none}
+[data-theme=plain] .panel{background:#fff;color:#222;border:1px solid #ddd;box-shadow:none;border-radius:12px;padding:12px}
+[data-theme=plain] .plate{position:static;transform:none;background:none;color:#222;padding:0 0 6px;box-shadow:none;font-size:15px;letter-spacing:0}
+[data-theme=plain] .plate i,[data-theme=plain] .lbl i{display:none}
+[data-theme=plain] .lbl{background:none;box-shadow:none;color:#777;font-weight:normal;font-size:13px;letter-spacing:0;padding:0}
+[data-theme=plain] .keys{gap:0;border:1px solid #ddd;border-radius:8px;overflow:hidden}
+[data-theme=plain] .keys button{background:#fff;box-shadow:none;border-radius:0;border-right:1px solid #ddd;padding:7px 10px;font-weight:normal;transform:none}
+[data-theme=plain] .keys button:last-child{border-right:0}
+[data-theme=plain] .keys button.on{background:#2a7de1;color:#fff}
+[data-theme=plain] .keys button::before,[data-theme=plain] .key::before{display:none}
+[data-theme=plain] .key{background:#fff;color:#222;border:1px solid #ddd;box-shadow:none;padding:8px 12px;font-weight:normal}
+[data-theme=plain] .key.on{background:#e8a317;border-color:#e8a317}
+[data-theme=plain] .vfd{background:#222;box-shadow:none;border-radius:8px;text-align:center}
+[data-theme=plain] .vfd .d{font-family:var(--jp);font-weight:bold;font-size:20px;color:#e8a317;text-shadow:none}
+[data-theme=plain] .vfd .d::before{display:none}
+[data-theme=plain] .vfd .u{color:#bbb}
+[data-theme=plain] .launch{background:none;box-shadow:none;padding:0}
+[data-theme=plain] .launch span{background:#e8a317;color:#222;box-shadow:none;border-radius:10px}
+[data-theme=plain] .launch b{font-size:18px;letter-spacing:.1em;text-shadow:none}
+[data-theme=plain] .launch small{display:none}
+[data-theme=plain] .tag{background:#fff;color:#222;clip-path:none;transform:none;box-shadow:none;border:1px solid #ddd;border-radius:8px}
+[data-theme=plain] .tag .th{border:0;border-radius:6px;background-color:#eee}
+[data-theme=plain] .tag .no{display:none}
+[data-theme=plain] .tag .x{background:#333;color:#fff}
+[data-theme=plain] .note{color:#777}
+[data-theme=plain] .scope{box-shadow:none;border-radius:10px;aspect-ratio:4/3}
+[data-theme=plain] .scope video{filter:none}
+[data-theme=plain] .scope .tint,[data-theme=plain] .scope .lines{display:none}
+[data-theme=plain] .scope .idle{background:#111;color:#999}
+[data-theme=plain] .scope .idle b{color:#ccc;text-shadow:none}
+[data-theme=plain] .engine{color:#777}
+[data-theme=plain] .chk{color:#222}
+[data-theme=plain] .meters,[data-theme=plain] .tty,[data-theme=plain] .stamp,[data-theme=plain] .radar-c,[data-theme=plain] .radar-ch,[data-theme=plain] .tx-meter{display:none}
+[data-theme=plain] .radarwrap{border-radius:0;box-shadow:none;width:100%;margin-top:0}
+[data-theme=plain] .radarwrap canvas{border-radius:0}
+[data-theme=plain] .ledbar{background:#ddd;gap:0;padding:0;border-radius:5px;overflow:hidden;box-shadow:none}
+[data-theme=plain] .ledbar i{border-radius:0;background:#ddd;height:10px}
+[data-theme=plain] .ledbar i.on,[data-theme=plain] .ledbar i.on.y,[data-theme=plain] .ledbar i.on.r{background:#2aa36b;box-shadow:none}
+[data-theme=plain] .msg{color:#222}
+[data-theme=plain] .msg small{color:#777}
+[data-theme=plain] .receipt{background:#fff;border-top:1px solid #ddd;box-shadow:none;transform:none;-webkit-mask:none;mask:none;margin:0;border-radius:0}
+[data-theme=plain] .receipt img,[data-theme=plain] .receipt .ic{border:0;border-radius:6px}
+[data-theme=plain] .receipt .nm small,[data-theme=plain] .receipt .mini{display:none}
+[data-theme=plain] #sendView{background:#fff}
+[data-theme=plain] .onair{color:#333}
+[data-theme=plain] .onair small{display:none}
+[data-theme=plain] .qrframe{box-shadow:none}
+[data-theme=plain] #stopSend{background:#fff;color:#222;border:1px solid #ddd}
+
+/* ================= 管制室（アポロ時代） ================= */
+body[data-theme=nasa]{background:repeating-linear-gradient(0deg,#2c3033 0 3px,#2f3437 3px 6px);color:#e8e8e0}
+[data-theme=nasa] header{background:linear-gradient(#5d6266,#45494d);border-bottom:4px solid #1b1d1f}
+[data-theme=nasa] .emblem{background:radial-gradient(circle at 40% 35%,#3a6fd8,#0e2a66 75%);box-shadow:0 0 0 3px #111,0 0 0 5px #c9c9c0}
+[data-theme=nasa] .title b{font-family:"Helvetica Neue",Arial,var(--jp);letter-spacing:.08em}
+[data-theme=nasa] .title b span{color:#ffd23c}
+[data-theme=nasa] .title small,[data-theme=nasa] .lever-l,[data-theme=nasa] .pwr{color:#d6d6cc;font-family:"Helvetica Neue",Arial,sans-serif}
+[data-theme=nasa] .mode{background:linear-gradient(#2a2d30,#1a1c1e);color:#d9d9d0;box-shadow:0 0 0 2px #0a0b0c,0 3px 0 #000;border-radius:2px}
+[data-theme=nasa] .mode small{color:#9aa}
+[data-theme=nasa] .mode.on{background:linear-gradient(#fff6c8,#ffd23c);color:#111;box-shadow:0 0 14px #ffd23c88,0 0 0 2px #0a0b0c}
+[data-theme=nasa] .mode.on small{color:#5a4b00}
+[data-theme=nasa] .panel{border-radius:3px;
+  background:radial-gradient(circle at 9px 9px,#bbb 0 2px,#333 2.5px,transparent 3.5px),radial-gradient(circle at calc(100% - 9px) 9px,#bbb 0 2px,#333 2.5px,transparent 3.5px),
+    radial-gradient(circle at 9px calc(100% - 9px),#bbb 0 2px,#333 2.5px,transparent 3.5px),radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#bbb 0 2px,#333 2.5px,transparent 3.5px),
+    linear-gradient(#7c8185,#6a6f73);box-shadow:inset 0 1px 0 #ffffff33,0 0 0 2px #1b1d1f,0 6px 12px #0008}
+[data-theme=nasa] .plate{background:#111;color:#fff;font-family:"Helvetica Neue",Arial,var(--jp);border-radius:0;letter-spacing:.2em}
+[data-theme=nasa] .plate i{color:#ffd23c}
+[data-theme=nasa] .lbl{background:#111;color:#fff;box-shadow:none;border-radius:0}
+[data-theme=nasa] .lbl i{color:#ffd23c}
+[data-theme=nasa] .keys button,[data-theme=nasa] .key{border-radius:2px;background:linear-gradient(#34383b,#1c1e20);color:#e8e8e0;box-shadow:0 0 0 2px #0a0b0c,0 3px 0 #000}
+[data-theme=nasa] .keys button::before,[data-theme=nasa] .key::before{border-radius:1px;background:#333}
+[data-theme=nasa] .keys button.on{background:linear-gradient(#fffbe0,#ffe27a);color:#111;box-shadow:0 0 12px #ffd23c99,0 0 0 2px #0a0b0c;transform:none}
+[data-theme=nasa] .keys button.on::before{background:#3c3;box-shadow:0 0 6px #3f3}
+[data-theme=nasa] .key.on::before{background:#3c3;box-shadow:0 0 6px #3f3}
+[data-theme=nasa] .vfd .d{color:#c8ffd8;text-shadow:0 0 6px #6f9,0 0 12px #3f63}
+[data-theme=nasa] .vfd .d::before{color:#c8ffd8}
+[data-theme=nasa] .vfd .u{color:#9aa}
+[data-theme=nasa] .launch{background:repeating-linear-gradient(-45deg,#ffd23c 0 10px,#111 10px 20px);border-radius:4px}
+[data-theme=nasa] .launch span{border-radius:2px;background:linear-gradient(#ff5a4a,#b01a10);font-family:"Helvetica Neue",Arial,var(--jp)}
+[data-theme=nasa] .tag{background:#f4f4ee;color:#111;clip-path:none;border-radius:0;border:2px solid #111}
+[data-theme=nasa] .tag .th{border-color:#111}
+[data-theme=nasa] .note{color:#cfd3d0}
+[data-theme=nasa] .scope{border-radius:30px/24px;box-shadow:0 0 0 10px #1b1d1f,0 0 0 12px #9aa,inset 0 0 50px #000}
+[data-theme=nasa] .scope video{filter:grayscale(1) contrast(1.4) brightness(1.15)}
+[data-theme=nasa] .scope .tint{background:#bfe6ff;opacity:.85}
+[data-theme=nasa] .scope .idle{background:radial-gradient(ellipse,#16232a,#030607 70%);color:#8fb3bd}
+[data-theme=nasa] .scope .idle b{color:#e8fbff;text-shadow:0 0 8px #9df}
+[data-theme=nasa] .engine{color:#d6d6cc}
+[data-theme=nasa] .meter{background:#111}
+[data-theme=nasa] .radarwrap{box-shadow:0 0 0 10px #1b1d1f,0 0 0 13px #9aa,0 6px 14px #000a}
+[data-theme=nasa] .radar-c .d,[data-theme=nasa] .radar-ch{color:#e8fbff;text-shadow:0 0 8px #9df}
+[data-theme=nasa] .radar-c small{color:#9fd3e6}
+[data-theme=nasa] .tty{background:#0b0f10;color:#d8f6ff;box-shadow:inset 0 3px 8px #000,0 0 0 2px #111;background-image:none;text-transform:uppercase}
+[data-theme=nasa] .tty .ok{color:#9df5b0}[data-theme=nasa] .tty .hd{color:#ffd23c}
+[data-theme=nasa] .stamp{border:4px solid #ffd23c;color:#ffd23c;background:#0008;mix-blend-mode:normal;filter:none;transform:translate(-50%,-50%);border-radius:2px;font-family:"Helvetica Neue",Arial,var(--jp)}
+[data-theme=nasa] .stamp.go{animation:nasa-in .6s steps(6) both}
+@keyframes nasa-in{0%{opacity:0}30%{opacity:1}45%{opacity:0}60%,100%{opacity:1}}
+[data-theme=nasa] .receipt{background:#f4f4ee;-webkit-mask:none;mask:none;border:2px solid #111;border-radius:0;transform:none}
+[data-theme=nasa] .receipt .mini{color:#111;border-color:#111}
+[data-theme=nasa] #sendView{background:#2f3437}
+[data-theme=nasa] .qrframe{box-shadow:0 0 0 8px #111,0 0 0 11px #9aa}
+
+/* ================= パソコン通信 ================= */
+body[data-theme=pc]{--pg:#33ff33;--pgd:#0e5a0e;background:#000;color:var(--pg);font-family:ui-monospace,"Osaka-Mono","MS Gothic",monospace}
+[data-theme=pc] *{font-family:ui-monospace,"Osaka-Mono","MS Gothic",monospace!important}
+[data-theme=pc] .vfd .d{font-family:DSEG7,monospace!important}
+[data-theme=pc] .d14{font-family:DSEG14,monospace!important}
+body[data-theme=pc]::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(#0000 0 2px,#0004 2px 3px)}
+[data-theme=pc] header{background:#000;border-bottom:2px solid var(--pg);box-shadow:none}
+[data-theme=pc] .emblem{display:none}
+[data-theme=pc] .title b{color:var(--pg);text-shadow:0 0 8px #3f3;letter-spacing:.1em;font-size:22px}
+[data-theme=pc] .title b span{color:#ffff55}
+[data-theme=pc] .title small,[data-theme=pc] .lever-l,[data-theme=pc] .pwr{color:var(--pg)}
+[data-theme=pc] .knob{background:#000;color:var(--pg);border:1px solid var(--pg);box-shadow:none;border-radius:0}
+[data-theme=pc] .lever{background:#000;border:1px solid var(--pg);box-shadow:none;border-radius:0;width:44px;height:30px}
+[data-theme=pc] .lever::before,[data-theme=pc] .lever::after{display:none}
+[data-theme=pc] .sw-t{color:var(--pg);font-size:11px}
+[data-theme=pc] .lamp.g.on{background:var(--pg);border-radius:0;box-shadow:0 0 8px #3f3}
+[data-theme=pc] .mode{background:#000;color:var(--pg);border:1px solid var(--pg);box-shadow:none;border-radius:0;transform:none}
+[data-theme=pc] .mode .lamp{display:none}
+[data-theme=pc] .mode small{color:var(--pgd)}
+[data-theme=pc] .mode.on{background:var(--pg);color:#000}
+[data-theme=pc] .mode.on small{color:#063}
+[data-theme=pc] .panel{background:#000;border:3px double var(--pg);box-shadow:none;border-radius:0;color:var(--pg)}
+[data-theme=pc] .plate{background:#000;color:var(--pg);border-radius:0;box-shadow:none;top:-11px;padding:0 8px;letter-spacing:.1em}
+[data-theme=pc] .plate::before{content:"[ "}[data-theme=pc] .plate::after{content:" ]"}
+[data-theme=pc] .plate i{color:var(--pgd)}
+[data-theme=pc] .lbl{background:none;color:var(--pg);box-shadow:none}
+[data-theme=pc] .lbl i{color:var(--pgd)}
+[data-theme=pc] .keys button,[data-theme=pc] .key{background:#000;color:var(--pg);border-radius:0;box-shadow:none;border:1px solid var(--pgd);padding:6px 8px;transform:none}
+[data-theme=pc] .keys button::before,[data-theme=pc] .key::before{display:none}
+[data-theme=pc] .keys button.on,[data-theme=pc] .key.on{background:var(--pg);color:#000}
+[data-theme=pc] .key:active{background:var(--pg);color:#000}
+[data-theme=pc] .vfd{background:#000;box-shadow:none;border:1px solid var(--pgd);border-radius:0}
+[data-theme=pc] .vfd .d{color:var(--pg);text-shadow:0 0 6px #3f3}
+[data-theme=pc] .vfd .d::before{color:var(--pg)}
+[data-theme=pc] .vfd .u{color:var(--pgd)}
+[data-theme=pc] .launch{background:none;box-shadow:none;padding:0}
+[data-theme=pc] .launch span{background:#000;border:2px solid var(--pg);box-shadow:none;border-radius:0;color:var(--pg)}
+[data-theme=pc] .launch b{text-shadow:0 0 8px #3f3;letter-spacing:.2em;font-size:20px}
+[data-theme=pc] .launch:hover span,[data-theme=pc] .launch:active span{background:var(--pg);color:#000}
+[data-theme=pc] .tag{background:#000;color:var(--pg);clip-path:none;border:1px solid var(--pg);border-radius:0;transform:none;box-shadow:none}
+[data-theme=pc] .tag .th{border:1px solid var(--pgd);filter:grayscale(1) sepia(1) hue-rotate(60deg) saturate(4) brightness(.8)}
+[data-theme=pc] .tag .no{font-family:inherit;color:#ffff55}
+[data-theme=pc] .tag .x{background:#000;color:var(--pg);border:1px solid var(--pg);border-radius:0}
+[data-theme=pc] .note,[data-theme=pc] .engine,[data-theme=pc] .msg small{color:var(--pgd)}
+[data-theme=pc] .scope{border-radius:0;box-shadow:0 0 0 2px var(--pg)}
+[data-theme=pc] .scope .tint{background:#33ff33}
+[data-theme=pc] .scope .lines{background:repeating-linear-gradient(#0000 0 2px,#000a 2px 4px)}
+[data-theme=pc] .scope .idle{background:#000;color:var(--pgd)}
+[data-theme=pc] .scope .idle b{color:var(--pg);text-shadow:0 0 8px #3f3}
+[data-theme=pc] .chk{color:var(--pg)}
+[data-theme=pc] .chk input{accent-color:#33ff33}
+[data-theme=pc] .meter{background:#000;box-shadow:none;border:1px solid var(--pgd);border-radius:0}
+[data-theme=pc] .radarwrap{border-radius:0;box-shadow:0 0 0 1px var(--pgd);width:100%}
+[data-theme=pc] .radarwrap canvas{border-radius:0}
+[data-theme=pc] .radar-c,[data-theme=pc] .radar-ch{display:none}
+[data-theme=pc] .ledbar{background:#000;box-shadow:none;border:1px solid var(--pgd);border-radius:0}
+[data-theme=pc] .ledbar i{background:#062a06;border-radius:0}
+[data-theme=pc] .ledbar i.on,[data-theme=pc] .ledbar i.on.y,[data-theme=pc] .ledbar i.on.r{background:var(--pg);box-shadow:0 0 5px #3f3}
+[data-theme=pc] .tty{background:#000;color:var(--pg);box-shadow:none;border:1px solid var(--pgd);border-radius:0;background-image:none}
+[data-theme=pc] .tty::after{content:"█";animation:blink 1s steps(1) infinite;flex:none}
+[data-theme=pc] .tty .ok{color:var(--pg)}[data-theme=pc] .tty .hd{color:#ffff55}
+[data-theme=pc] .msg{color:var(--pg)}
+[data-theme=pc] .stamp{border:2px solid #ffff55;color:#ffff55;background:#000;mix-blend-mode:normal;filter:none;border-radius:0;transform:translate(-50%,-50%);box-shadow:0 0 0 4px #000}
+[data-theme=pc] .stamp.go{animation:nasa-in .5s steps(5) both}
+[data-theme=pc] .stamp b{font-size:26px;letter-spacing:.1em}
+[data-theme=pc] .receipt{background:#000;color:var(--pg);-webkit-mask:none;mask:none;border:1px dashed var(--pgd);border-radius:0;transform:none;box-shadow:none;margin:6px 0}
+[data-theme=pc] .receipt img{filter:grayscale(1) sepia(1) hue-rotate(60deg) saturate(4) brightness(.8);border:1px solid var(--pgd)}
+[data-theme=pc] .receipt .ic{background:#000;border:1px solid var(--pgd)}
+[data-theme=pc] .receipt .nm small{font-family:inherit;color:#ffff55}
+[data-theme=pc] .receipt .mini{color:#ffff55;border-color:#ffff55;transform:none}
+[data-theme=pc] #sendView{background:#000}
+[data-theme=pc] .onair small{color:var(--pgd)}
+[data-theme=pc] .lamp.r.on{border-radius:0;background:#ff5555;box-shadow:0 0 8px #f55}
+[data-theme=pc] .qrframe{box-shadow:0 0 0 3px #000,0 0 0 5px var(--pg)}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><filter id="rough"><feTurbulence baseFrequency=".8" numOctaves="2" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3"/></filter></svg>
+
 <header>
-  <h1>ひかり<span>便</span></h1><span class="ver">v0.5</span>
-  <div class="tabs"><button id="tabSend" class="on">送る</button><button id="tabRecv">受けとる</button></div>
+  <div class="nameplate">
+    <div class="emblem"><svg viewBox="0 0 40 40"><path d="M20 4v8M20 12l-9 24M20 12l9 24M14 26h12M12 32h16" stroke="#f3e9cc" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M9 9a15 15 0 0 1 22 0M5 5a21 21 0 0 1 30 0" stroke="#f3e9cc" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+    <div class="title"><b>ひかり<span>便</span></b><small data-k="sub"></small></div>
+    <div class="hdr-r">
+      <div class="knobwrap"><select id="themeSel" class="knob" aria-label="テーマ">
+        <option value="plain">ふつう</option><option value="soviet">東側の通信基地</option><option value="nasa">管制室</option><option value="pc">パソコン通信</option>
+      </select><div class="lever-l" data-k="themeL"></div></div>
+      <div><button class="lever" id="soundSw" aria-label="音"><span class="sw-t"></span></button><div class="lever-l" data-k="sndL"></div></div>
+      <div class="pwr"><div class="lamp g on"></div><span data-k="pwr"></span></div>
+    </div>
+  </div>
+  <div class="modes">
+    <button class="mode on" id="tabSend"><span class="lamp r" id="lampTx"></span><b data-k="tx"></b><small data-k="txS"></small></button>
+    <button class="mode" id="tabRecv"><span class="lamp g" id="lampRx"></span><b data-k="rx"></b><small data-k="rxS"></small></button>
+  </div>
 </header>
 
 <main>
-<!-- ============ 送る ============ -->
+<!-- ============ 送信 ============ -->
 <section id="paneSend">
-  <div class="card">
-    <h2>1. 送るものをえらぶ</h2>
+  <div class="panel">
+    <div class="plate"><span data-k="pCargo"></span><i data-k="pCargoS"></i></div>
     <input type="file" id="fileIn" multiple class="hidden">
-    <button class="btn" id="pickBtn">＋ ファイルをえらぶ</button>
-    <div class="files" id="fileList"></div>
+    <button class="key" id="pickBtn" data-k="pick"></button>
+    <div class="cargo" id="fileList"></div>
   </div>
-  <div class="card">
-    <h2>2. 設定</h2>
-    <div class="row"><span class="lbl">画像サイズ</span>
-      <div class="seg" id="segSize">
-        <button data-v="160">ちび</button><button data-v="480">小さめ</button><button data-v="800">記事用</button><button data-v="-100" class="on">100KB</button><button data-v="0">原寸</button>
-      </div></div>
-    <div class="row"><span class="lbl">QRの細かさ</span>
-      <div class="seg" id="segDens">
-        <button data-v="400">ふつう</button><button data-v="800">こまかい</button><button data-v="1200">もっと</button><button data-v="1600" class="on">さらに</button>
-      </div></div>
-    <div class="row"><span class="lbl">パラパラ</span>
-      <div class="seg" id="segSpeed">
-        <button data-v="500">ゆっくり</button><button data-v="300">ふつう</button><button data-v="180">はやい</button><button data-v="120" class="on">もっと</button><button data-v="100">100ms</button><button data-v="80">80ms</button>
-      </div></div>
-    <div class="est" id="est">ファイルをえらんでね</div>
+
+  <div class="panel">
+    <div class="plate"><span data-k="pSet"></span><i data-k="pSetS"></i></div>
+    <div class="row"><span class="lbl"><span data-k="lSize"></span><i data-k="lSizeS"></i></span>
+      <div class="keys" id="segSize"><button data-v="160" data-k="k160"></button><button data-v="480" data-k="k480"></button><button data-v="800" data-k="k800"></button><button data-v="-100" class="on">100KB</button><button data-v="0" data-k="k0"></button></div></div>
+    <div class="row"><span class="lbl"><span data-k="lDens"></span><i data-k="lDensS"></i></span>
+      <div class="keys" id="segDens"><button data-v="400" data-k="d400"></button><button data-v="800" data-k="d800"></button><button data-v="1200" data-k="d1200"></button><button data-v="1600" class="on" data-k="d1600"></button></div></div>
+    <div class="row"><span class="lbl"><span data-k="lSpd"></span><i data-k="lSpdS"></i></span>
+      <div class="keys" id="segSpeed"><button data-v="300">300</button><button data-v="180">180</button><button data-v="120">120</button><button data-v="100" class="on">100</button><button data-v="80">80</button></div></div>
+    <div class="vfds" style="margin-top:12px">
+      <div class="vfd"><span class="d" id="vEstKB" data-g="888.8">---.-</span><span class="u">容量 KB</span></div>
+      <div class="vfd"><span class="d" id="vEstQR" data-g="8888">----</span><span class="u">QR 枚数</span></div>
+      <div class="vfd"><span class="d" id="vEstSec" data-g="888.8">---.-</span><span class="u">予定 秒</span></div>
+    </div>
+    <div class="note" id="estMsg"></div>
+    <button class="launch" id="startSend" disabled><span><b data-k="go"></b><small data-k="goS"></small></span></button>
   </div>
-  <button class="big" id="startSend" disabled>▶ 送りはじめる</button>
-  <p class="note">PCで受けとるとき：すまほの画面をPCのカメラに10〜20cmくらいまで近づけてね（PCのカメラはピントが固定のことが多いので、近すぎるとボケる）。<br>送る側：画面を明るくして、受けとる側のカメラに向けてね。どのQRを拾っても、必要なまいすうがそろえば完成する（ファウンテン方式）ので、とちゅうから読みはじめてもOK。<br>
-  ネットなしで使うときは、一度このページを開いて保存しておくか、HTMLファイルを端末に入れておいてね。</p>
+  <div class="note" data-k="note"></div>
 </section>
 
-<!-- ============ 受けとる ============ -->
+<!-- ============ 受信 ============ -->
 <section id="paneRecv" class="hidden">
-  <div class="card">
-    <div class="row">
-      <button class="big" id="camStart">📷 カメラ開始</button>
-      <button class="btn" id="camSwitch" disabled>カメラ切りかえ</button>
-      <button class="btn" id="mirrorBtn" disabled>左右反転</button>
+  <div class="panel">
+    <div class="plate"><span data-k="pRecv"></span><i data-k="pRecvS"></i></div>
+    <div class="scope" id="scope">
+      <video id="video" playsinline muted></video>
+      <div class="tint"></div>
+      <canvas id="scopeOv"></canvas>
+      <div class="lines"></div>
+      <div class="idle" id="scopeIdle"><div><b data-k="idle"></b><span data-k="idleS"></span></div></div>
     </div>
-    <div class="row">
-      <select class="btn" id="camSel" style="max-width:100%" disabled><option>（カメラ開始すると選べる）</option></select>
-      <button class="btn" id="recvReset">リセット</button>
+    <div class="engine" id="engine"></div>
+    <div class="row" style="justify-content:center">
+      <button class="key" id="camStart"></button>
+      <button class="key dark" id="camSwitch" disabled>切替</button>
+      <button class="key dark" id="mirrorBtn" disabled>反転</button>
+      <button class="key dark" id="recvReset">リセット</button>
     </div>
-    <div class="row"><span class="lbl">読む係</span>
-      <div class="seg" id="segReaders"><button data-v="1">省エネ1人</button><button data-v="2">ふつう2人</button><button data-v="3" class="on">全力3人</button></div>
-    </div>
-    <div class="row"><label style="font-size:13px"><input type="checkbox" id="autoStop" checked> 完成したらカメラを止める（電池にやさしい）</label></div>
-    <div class="camwrap hidden" id="camWrap"><video id="video" playsinline muted></video><div class="flash" id="flash"></div></div>
-    <div class="note" id="engine"></div>
+    <div class="row"><select class="key dark" id="camSel" disabled><option>カメラ（受信開始で選択可）</option></select></div>
+    <div class="row"><span class="lbl"><span data-k="lRead"></span><i data-k="lReadS"></i></span>
+      <div class="keys" id="segReaders"><button data-v="1">1人</button><button data-v="2">2人</button><button data-v="3" class="on">3人</button></div></div>
+    <label class="chk"><input type="checkbox" id="autoStop" checked>完了したらカメラを止める（電池節約）</label>
   </div>
-  <div class="card">
-    <h2>速さメーター</h2>
-    <div class="meter">
-      <div><b id="mFps">0</b><small>読めたQR/秒</small></div>
-      <div><b id="mNew">0</b><small>役に立ったQR/秒</small></div>
-      <div><b id="mKBs">-</b><small>KB/秒（とどいた量）</small></div>
-      <div><b id="mPct">0%</b><small>そろった</small></div>
-      <div><b id="mSec">0.0</b><small>経過秒</small></div>
-      <div><b id="mOver">-</b><small>使ったQR／必要まいすう</small></div>
+
+  <div class="panel" id="instPanel">
+    <div class="plate"><span data-k="pInst"></span><i data-k="pInstS"></i></div>
+    <div class="meters">
+      <div class="meter"><canvas id="vuSig" width="300" height="190"></canvas></div>
+      <div class="meter"><canvas id="vuSpd" width="300" height="190"></canvas></div>
     </div>
-    <div class="bar"><div id="bar"></div></div>
-    <div id="grid"></div>
-    <div class="note" id="recvMsg">QRが見えたら自動で読みはじめるよ</div>
+    <div class="radarwrap">
+      <canvas id="radar" width="600" height="600"></canvas>
+      <div class="radar-ch" id="recvCh">CH ----</div>
+      <div class="radar-c"><span class="d" id="radarPct">0</span><small>% 受信</small></div>
+      <div class="stamp" id="stamp"><small data-k="stS"></small><b data-k="st"></b><div class="dt" id="stampDt"></div></div>
+    </div>
+    <div class="ledbar" id="ledbar"></div>
+    <div class="vfds">
+      <div class="vfd g"><span class="d" id="vSec" data-g="888.8">0.0</span><span class="u">経過 秒</span></div>
+      <div class="vfd g"><span class="d" id="vOver" data-g="8888-8888">----</span><span class="u">使用／必要</span></div>
+      <div class="vfd g"><span class="d" id="vNew" data-g="88.8">0.0</span><span class="u">有効 QR/秒</span></div>
+    </div>
+    <div class="tty" id="tty"><div class="hd" data-k="ttyHd"></div></div>
+    <div class="msg" id="recvMsg"></div>
   </div>
-  <div class="card">
-    <h2>受けとったもの</h2>
-    <div class="row"><button class="btn" id="shareAll" disabled>まとめて共有</button></div>
-    <div id="gotList"><div class="note">まだないよ</div></div>
+
+  <div class="panel">
+    <div class="plate"><span data-k="pGot"></span><i data-k="pGotS"></i></div>
+    <div class="row"><button class="key" id="shareAll" disabled>まとめて共有</button></div>
+    <div id="gotList"><div class="note" data-k="none"></div></div>
   </div>
 </section>
 </main>
 
-<!-- 送信中フルスクリーン -->
+<!-- 送信中 -->
 <div id="sendView">
-  <canvas id="qrCanvas"></canvas>
-  <div id="sendInfo"></div>
-  <div class="ctl"><button class="btn" id="stopSend">■ とめる</button></div>
+  <div class="tx-top">
+    <div class="onair"><span class="lamp r on blink"></span><div><span data-k="onair"></span><small data-k="onairS"></small></div></div>
+    <div style="margin-left:auto" class="vfd"><span class="d d14" id="sendCh" style="font-size:16px">CH ----</span></div>
+  </div>
+  <div class="qrframe"><canvas id="qrCanvas"></canvas></div>
+  <div class="tx-bot">
+    <div class="tx-meter meter"><canvas id="vuTx" width="300" height="190"></canvas></div>
+    <div class="vfds" style="grid-template-columns:1fr 1fr">
+      <div class="vfd"><span class="d" id="sendSeq" data-g="8888">0</span><span class="u">送出 枚</span></div>
+      <div class="vfd"><span class="d" id="sendSec" data-g="888.8">0.0</span><span class="u">経過 秒</span></div>
+    </div>
+    <button class="key dark" id="stopSend" style="padding:16px 12px 16px 22px"><span data-k="stop"></span><br><small style="font-size:9px" data-k="stopS"></small></button>
+  </div>
 </div>
-
 <!-- qrcode-generator (MIT) Copyright (c) 2009 Kazuhiko Arase -->
 <script>
 //---------------------------------------------------------------------
@@ -12551,10 +12927,11 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 /******/ ])["default"];
 });
 </script>
+<!-- 数字フォント DSEG (SIL OFL 1.1) by keshikan -->
 
 <script>
 'use strict';
-const VER = '0.5';
+const VER = '0.9';
 const $ = id => document.getElementById(id);
 
 /* ================= base45 (RFC 9285) ================= */
@@ -12697,33 +13074,352 @@ async function shrinkImage(file, maxPx) {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-/* ================= 送る ================= */
-let files = [];            // {file, url}
-let opt = { size: -100, dens: 1600, speed: 120, readers: 3 };
-let prepared = null;       // {z, K, B, L, sess, items}
-let sendTimer = null, wakeLock = null;
 
-function segSetup(id, key) {
+/* ================= テーマ ================= */
+const T = {
+  plain: {
+    sub: '光で送る・Wi-Fiいらず　v{V}', themeL: 'テーマ', sndL: '音', pwr: '', tx: '送る', txS: '', rx: '受けとる', rxS: '',
+    pCargo: '1. 送るもの', pCargoS: '', pick: '＋ ファイルをえらぶ', pSet: '2. 設定', pSetS: '',
+    lSize: '画像サイズ', lDens: 'QRの細かさ', lSpd: 'パラパラ(ms)', lRead: '読む係',
+    k160: 'ちび', k480: '小さめ', k800: '記事用', k0: '原寸', d400: 'ふつう', d800: 'こまかい', d1200: 'もっと', d1600: 'さらに',
+    go: '▶ 送りはじめる', goS: '', note: '送る側：画面を明るくして、受けとる側のカメラに向けてね。どのQRを拾っても必要なまいすうがそろえば完成するので、とちゅうから読みはじめてもOK。Bluetooth・Wi-Fiは使わないよ。',
+    pRecv: 'カメラ', pRecvS: '', idle: 'カメラ停止中', idleS: '「受けとり開始」を押してね', camOn: '受けとり開始', camOff: '止める',
+    pInst: 'ようす', pInstS: '', st: '受信完了', stS: '', ttyHd: '', pGot: '受けとったもの', pGotS: '', none: 'まだないよ',
+    onair: '送信中', onairS: '', stop: 'とめる', stopS: '', blk: '区画', lock: 'QR', rcpt: '',
+    n1: ['信号', 'QR/秒'], n2: ['速度', 'KB/秒'], n3: ['出力', '枚/秒'], estNone: 'ファイルをえらんでね', wait: 'QRが見えたら自動で読みはじめるよ'
+  },
+  soviet: {
+    sub: 'ХИКАРИ-БИН ・ 光学通信装置 ХБ-{V}', themeL: '方式 РЕЖИМ', sndL: '音 ЗВУК', pwr: '電源', tx: '送信', txS: 'ПЕРЕДАЧА', rx: '受信', rxS: 'ПРИЁМ',
+    pCargo: '積荷', pCargoS: 'ГРУЗ', pick: '＋ 荷物を積む', pSet: '設定', pSetS: 'НАСТРОЙКА',
+    lSize: '画像', lSizeS: 'ФОТО', lDens: '密度', lDensS: 'ПЛОТНОСТЬ', lSpd: '速度', lSpdS: 'СКОРОСТЬ', lRead: '読む係', lReadS: 'ОПЕРАТОР',
+    k160: 'ちび', k480: '小', k800: '記事', k0: '原寸', d400: '粗', d800: '中', d1200: '細', d1600: '極細',
+    go: '送信開始', goS: 'ПУСК ・ START', note: '取扱説明：送信側は画面を明るくし、受信側のカメラに向ける。どのQRを拾っても必要枚数がそろえば完成（ファウンテン方式）。通信にBluetooth・Wi-Fi・電波は一切使用しない。光のみ。',
+    pRecv: '受信機', pRecvS: 'ПРИЁМНИК', idle: '信号なし', idleS: 'НЕТ СИГНАЛА', camOn: '受信開始', camOff: '受信停止',
+    pInst: '計器盤', pInstS: 'ПРИБОРЫ', st: '受信完了', stS: 'ПРИЁМ ЗАВЕРШЁН', ttyHd: 'ХБ 受信記録 ЖУРНАЛ ПРИЁМА', pGot: '受領品', pGotS: 'ПОЛУЧЕНО', none: 'まだ何も届いていない。',
+    onair: '送信中', onairS: 'ИДЁТ ПЕРЕДАЧА', stop: '停止', stopS: 'СТОП', blk: 'ЧАСТЬ', lock: '捕捉 ЗАХВАТ', rcpt: '受領',
+    n1: ['信号', 'СИГНАЛ  QR/秒'], n2: ['速度', 'СКОРОСТЬ  KB/秒'], n3: ['出力', 'ВЫХОД  枚/秒'], estNone: '荷物を積んでください。', wait: 'QRが見えたら自動で受信を開始する。'
+  },
+  nasa: {
+    sub: 'HIKARI-BIN OPTICAL TELEMETRY  MK-{V}', themeL: 'MODE', sndL: 'AUDIO', pwr: 'PWR', tx: '送信', txS: 'TRANSMIT', rx: '受信', rxS: 'RECEIVE',
+    pCargo: '積荷', pCargoS: 'PAYLOAD', pick: '＋ PAYLOAD 搭載', pSet: '設定', pSetS: 'CONFIG',
+    lSize: '画像', lSizeS: 'IMAGE', lDens: '密度', lDensS: 'DENSITY', lSpd: '速度', lSpdS: 'RATE ms', lRead: '解読', lReadS: 'DECODERS',
+    k160: 'ちび', k480: '小', k800: '記事', k0: '原寸', d400: 'LO', d800: 'MED', d1200: 'HI', d1600: 'MAX',
+    go: '送信開始', goS: 'LAUNCH', note: 'FLIGHT RULES：送信側は画面輝度を最大に。受信側カメラに正対させること。どのパケットを受けても必要数がそろえば復元できる。無線は使用しない。光学リンクのみ。',
+    pRecv: '受信', pRecvS: 'ACQUISITION', idle: 'NO SIGNAL', idleS: 'LOSS OF SIGNAL', camOn: 'ACQUIRE', camOff: 'STANDBY',
+    pInst: '計器', pInstS: 'TELEMETRY', st: '受信完了', stS: 'MISSION COMPLETE', ttyHd: 'MISSION CONTROL  FLIGHT LOG', pGot: '回収品', pGotS: 'RECOVERED', none: 'NO PAYLOAD YET',
+    onair: '送信中', onairS: 'TRANSMITTING', stop: 'ABORT', stopS: '中止', blk: 'PKT', lock: 'LOCK', rcpt: 'RECOVERED',
+    n1: ['SIGNAL', '信号  QR/秒'], n2: ['DATA', '速度  KB/秒'], n3: ['OUTPUT', '出力  枚/秒'], estNone: 'PAYLOAD を搭載せよ。', wait: 'AWAITING SIGNAL…'
+  },
+  pc: {
+    sub: 'HIKARI-NET Ver.{V}  (C)1986 ひかり便', themeL: 'MODE', sndL: 'SOUND', pwr: 'POWER', tx: '送信', txS: 'SEND', rx: '受信', rxS: 'RECV',
+    pCargo: '送信ファイル', pCargoS: 'UPLOAD', pick: '[ファイル選択]', pSet: '設定', pSetS: 'SETUP',
+    lSize: '画像', lSizeS: 'IMG', lDens: '密度', lDensS: 'DENS', lSpd: '間隔', lSpdS: 'WAIT', lRead: 'CPU', lReadS: 'DECODE',
+    k160: 'ちび', k480: '小', k800: '記事', k0: '原寸', d400: '粗', d800: '中', d1200: '細', d1600: '極細',
+    go: '送信開始', goS: '[RETURN] キーを押してください', note: '* ひかりNET へようこそ。送信側の画面を受信側のカメラに向けてください。電話回線・無線LANは不要です。',
+    pRecv: '受信', pRecvS: 'TERMINAL', idle: 'NO CARRIER', idleS: '受信開始を押してください', camOn: 'ATA 受信開始', camOff: 'ATH 切断',
+    pInst: '状態', pInstS: 'STATUS', st: '受信完了', stS: 'DOWNLOAD OK', ttyHd: 'HIKARI-NET TERMINAL  LOG', pGot: '受信済み', pGotS: 'DOWNLOADS', none: '> ファイルはありません',
+    onair: '送信中', onairS: 'SENDING...', stop: 'ESC', stopS: '中断', blk: 'BLOCK', lock: 'CONNECT', rcpt: 'OK',
+    n1: ['SIG', 'QR/秒'], n2: ['SPD', 'KB/秒'], n3: ['OUT', '枚/秒'], estNone: '> 送信ファイルを選んでください', wait: '> CARRIER を待っています...'
+  }
+};
+const THEME_INS = {
+  plain: { needle: { face0: '#fff', face1: '#eee', ink: '#222', sub: '#777', red: '#e8a317', needle: '#222', base: '#ddd', glass: false },
+    radar: { mode: 'grid', bg: '#ffffff', off: '#e3e0d8', on: [42, 163, 107], flash: [191, 240, 214] } },
+  soviet: { needle: { face0: '#f4ecd2', face1: '#d8cca8', ink: '#2a2416', sub: '#5a5240', red: '#c0261d', needle: '#111', base: '#1a1a16', glass: true },
+    radar: { mode: 'radar', bg0: '#0b2a12', bg1: '#020a04', ring: '#1f6b31', label: '#2f8a45', sweep: [90, 255, 130], line: '#9dffb2', off: '#14401f', on: [60, 255, 110], lit: [150, 0, 110], flash: [210, 255, 220] } },
+  nasa: { needle: { face0: '#1d2124', face1: '#0d0f10', ink: '#f2f2ea', sub: '#9aa4a8', red: '#ffb000', needle: '#ffffff', base: '#000', glass: true },
+    radar: { mode: 'radar', bg0: '#152126', bg1: '#030608', ring: '#3f5c66', label: '#8fb3bd', sweep: [190, 235, 255], line: '#f0fcff', off: '#1e2f35', on: [140, 210, 235], lit: [110, 45, 20], flash: [235, 250, 255] } },
+  pc: { needle: { style: 'bar', bg: '#000', ink: '#33ff33', dim: '#0b3d0b', red: '#ffff55' },
+    radar: { mode: 'grid', bg: '#000000', off: '#0b3d0b', on: [51, 255, 51], flash: [220, 255, 220] } }
+};
+let theme = 'plain';
+try { theme = localStorage.getItem('hb-theme') || 'plain'; } catch (e) {}
+if (!T[theme]) theme = 'plain';
+const tt = k => (T[theme][k] ?? T.plain[k] ?? '');
+function applyTheme(t) {
+  theme = T[t] ? t : 'plain';
+  document.body.dataset.theme = theme; $('themeSel').value = theme;
+  try { localStorage.setItem('hb-theme', theme); } catch (e) {}
+  document.querySelectorAll('[data-k]').forEach(el => { el.textContent = String(tt(el.dataset.k)).replace('{V}', VER); });
+  $('camStart').textContent = stream ? tt('camOff') : tt('camOn');
+  if (!files.length) $('estMsg').textContent = tt('estNone');
+  if (!rx) $('recvMsg').textContent = tt('wait');
+  [[vuSig, 'n1'], [vuSpd, 'n2'], [vuTx, 'n3']].forEach(([n, k]) => { n.jp = tt(k)[0]; n.ru = tt(k)[1]; });
+  setSound(soundOn, true);
+  document.querySelector('meta[name=theme-color]').content = { plain: '#222222', soviet: '#2b322a', nasa: '#45494d', pc: '#000000' }[theme];
+}
+
+/* ================= 音 =================
+   sounds/start.mp3（通信開始）・sounds/done.mp3（完了）が同じ場所にあればそれを鳴らす。
+   なければ電子音で代わりの音を作る。 */
+let actx = null, soundOn = true;
+try { soundOn = localStorage.getItem('hb-sound') !== 'off'; } catch (e) {}
+const sndFile = {};
+function ac() {
+  if (!soundOn) return null;
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } loadSoundFiles(); }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function loadSoundFiles() {
+  if (location.protocol === 'file:') return;
+  for (const th of Object.keys(T)) for (const k of ['start', 'done']) {
+    const tryLoad = urls => { if (!urls.length) return; fetch(urls[0]).then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+      .then(b => actx.decodeAudioData(b)).then(buf => sndFile[th + '/' + k] = buf).catch(() => tryLoad(urls.slice(1))); };
+    tryLoad([`sounds/${th}/${k}.mp3`, `sounds/${k}.mp3`]);
+  }
+}
+function playFile(k) {
+  const a = ac(), buf = sndFile[theme + '/' + k]; if (!a || !buf) return false;
+  const s = a.createBufferSource(); s.buffer = buf; s.connect(a.destination); s.start(); return true;
+}
+function tone(f, dur, { type = 'square', vol = .05, at = 0, to = null, a = .004 } = {}) {
+  const c = ac(); if (!c) return;
+  const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + a); g.gain.setValueAtTime(vol, t + dur - .01); g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .02);
+}
+let noiseBuf = null;
+function noise(dur, { vol = .05, at = 0, f = 3000, q = .7, type = 'bandpass' } = {}) {
+  const c = ac(); if (!c) return;
+  if (!noiseBuf) { noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const t = c.currentTime + at, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = noiseBuf; s.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  g.gain.setValueAtTime(vol, t); g.gain.linearRampToValueAtTime(0, t + dur);
+  s.connect(fl); fl.connect(g); g.connect(c.destination); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
+}
+const SND_SOVIET = {
+  clunk() { noise(.03, { vol: .12, f: 900, q: 1.2 }); tone(140, .04, { type: 'sine', vol: .08, to: 60 }); },
+  // 通信開始：ピー → ガガガ → つー（ダイヤルアップ風）
+  start() {
+    if (playFile('start')) return;
+    tone(2100, .55, { type: 'sine', vol: .07 });                                   // ピー
+    for (let i = 0; i < 9; i++) {                                                   // ガガガ
+      const at = .6 + i * .11;
+      noise(.09, { vol: .09, at, f: 1200 + Math.random() * 1800, q: 3 });
+      tone([980, 1180, 1650, 1850][i % 4], .08, { type: 'square', vol: .025, at });
+    }
+    tone(1650, .08, { type: 'sawtooth', vol: .02, at: 1.62, to: 2400 });
+    tone(1800, .7, { type: 'sine', vol: .045, at: 1.72 });                         // つー
+  },
+  // 完了：チャイム（ピンポーン）
+  done() {
+    if (playFile('done')) return;
+    noise(.12, { vol: .25, f: 160, q: .8, type: 'lowpass' });                       // はんこ ドン
+    tone(120, .18, { type: 'sine', vol: .25, to: 45 });
+    const bell = (f, at) => { tone(f, 1.4, { type: 'sine', vol: .12, at, a: .005 }); tone(f * 2.76, .5, { type: 'sine', vol: .02, at }); tone(f * 5.4, .2, { type: 'sine', vol: .01, at }); };
+    bell(784, .25); bell(622, .75);
+  },
+  txBlip(seed) { tone([1200, 1500, 1800, 2200][(seed * 7 + (seed >> 2)) & 3], .03, { vol: .018 }); },
+  rxNew(p) { tone(500 + p * 13, .045, { type: 'triangle', vol: .06 }); noise(.012, { vol: .05, f: 4000 }); },
+  rxDup() { noise(.006, { vol: .018, f: 5000 }); },
+  lock() { tone(880, .07, { type: 'sine', vol: .05, to: 1320 }); }
+};
+const quindar = (f, at) => tone(f, .25, { type: 'sine', vol: .09, at, a: .002 });
+const SND_SET = {
+  soviet: SND_SOVIET,
+  plain: {
+    clunk() {},
+    start() { if (playFile('start')) return; tone(660, .12, { type: 'sine', vol: .06 }); tone(990, .18, { type: 'sine', vol: .06, at: .12 }); },
+    done() { if (playFile('done')) return; const bell = (f, at) => { tone(f, 1.2, { type: 'sine', vol: .1, at }); tone(f * 2.76, .4, { type: 'sine', vol: .015, at }); }; bell(784, 0); bell(622, .45); },
+    txBlip() {}, rxNew(p) { tone(700 + p * 6, .03, { type: 'sine', vol: .025 }); }, rxDup() {}, lock() {}
+  },
+  nasa: {
+    clunk() { noise(.015, { vol: .1, f: 2500, q: 1.5 }); },
+    start() {
+      if (playFile('start')) return;
+      quindar(2525, 0); noise(1.1, { vol: .05, at: .3, f: 2200, q: .4 });
+      for (let i = 0; i < 6; i++) tone(1000 + (i % 2) * 400, .06, { type: 'square', vol: .02, at: .45 + i * .12 });
+      quindar(2475, 1.3);
+    },
+    done() {
+      if (playFile('done')) return;
+      quindar(2525, 0);
+      [523, 659, 784, 1047].forEach((f, i) => tone(f, .9 - i * .1, { type: 'triangle', vol: .08, at: .35 + i * .14 }));
+      quindar(2475, 1.3);
+    },
+    txBlip(seed) { tone(seed % 2 ? 1000 : 1200, .02, { type: 'sine', vol: .02 }); },
+    rxNew(p) { tone(900 + p * 8, .04, { type: 'sine', vol: .05 }); },
+    rxDup() { noise(.004, { vol: .015, f: 6000 }); },
+    lock() { tone(1500, .05, { type: 'sine', vol: .05 }); tone(1500, .05, { type: 'sine', vol: .05, at: .09 }); }
+  },
+  pc: {
+    clunk() { tone(2200, .012, { type: 'square', vol: .03 }); },
+    start: SND_SOVIET.start,
+    done() {
+      if (playFile('done')) return;
+      [[523, 0], [659, .1], [784, .2], [1047, .3], [784, .45], [1047, .55]].forEach(([f, at]) => tone(f, at > .5 ? .5 : .1, { vol: .05, at }));
+    },
+    txBlip(seed) { tone([880, 1320, 1760, 2640][seed & 3], .025, { vol: .02 }); },
+    rxNew(p) { tone(330 * Math.pow(2, Math.floor(p / 12.5) / 12 * 2), .04, { vol: .04 }); },
+    rxDup() {},
+    lock() { tone(1200, .08, { vol: .04 }); tone(1600, .1, { vol: .04, at: .1 }); }
+  }
+};
+const SND = new Proxy({}, { get: (_, k) => (SND_SET[theme] || SND_SOVIET)[k] });
+function setSound(on, quiet) {
+  soundOn = on; $('soundSw').classList.toggle('off', !on);
+  $('soundSw').querySelector('.sw-t').textContent = theme === 'pc' ? (on ? 'ON' : 'OFF') : (on ? '🔊' : '🔇');
+  try { localStorage.setItem('hb-sound', on ? 'on' : 'off'); } catch (e) {}
+  if (on && !quiet) { ac(); SND.clunk(); }
+}
+$('soundSw').onclick = () => setSound(!soundOn);
+document.addEventListener('pointerdown', e => { if (e.target.closest('button,select,.key') && e.target.closest('#soundSw') == null) SND.clunk(); }, true);
+
+/* ================= 計器 ================= */
+function setVFD(el, text) { el.textContent = text; el.dataset.g = String(text).replace(/[0-9]/g, '8').replace(/-/g, '8'); }
+
+class Needle {
+  constructor(cv, { max, jp, ru, unit }) { Object.assign(this, { cv, g: cv.getContext('2d'), max, jp, ru, unit, pos: 0, vel: 0, target: 0, peak: 0 }); }
+  set(v) { this.target = Math.max(0, v); }
+  kick(k = .08) { this.vel += this.max * k; }
+  step() {
+    const jit = this.target > 0 ? (Math.random() - .5) * this.max * .025 : 0;
+    this.vel += (this.target + jit - this.pos) * .09; this.vel *= .78; this.pos += this.vel;
+    this.pos = Math.max(-this.max * .02, Math.min(this.max * 1.06, this.pos));
+    if (this.pos > this.max * .85) this.peak = performance.now();
+  }
+  draw() {
+    const P = THEME_INS[theme].needle;
+    if (P.style === 'bar') return this.drawBar(P);
+    const { g, cv } = this, W = cv.width, H = cv.height, cx = W / 2, cy = H * 1.02, R = H * .83;
+    const A0 = -Math.PI / 2 - .85, A1 = -Math.PI / 2 + .85, ang = v => A0 + (A1 - A0) * Math.max(0, Math.min(1.04, v / this.max));
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, P.face0); bg.addColorStop(1, P.face1);
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // 赤い区間
+    g.lineWidth = 9; g.strokeStyle = P.red; g.beginPath(); g.arc(cx, cy, R, ang(this.max * .8), ang(this.max)); g.stroke();
+    g.lineWidth = 2; g.strokeStyle = P.ink; g.beginPath(); g.arc(cx, cy, R - 5, A0, A1); g.stroke();
+    g.fillStyle = P.ink; g.font = 'bold 17px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let i = 0; i <= 20; i++) {
+      const v = this.max * i / 20, a = ang(v), major = i % 4 === 0, r1 = R - 5, r2 = R - (major ? 22 : 13);
+      g.lineWidth = major ? 3 : 1.5; g.strokeStyle = i >= 16 ? P.red : P.ink;
+      g.beginPath(); g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); g.stroke();
+      if (major) { const rt = R - 38; g.fillStyle = i >= 16 ? P.red : P.ink; g.fillText(Math.round(v), cx + Math.cos(a) * rt, cy + Math.sin(a) * rt); }
+    }
+    g.fillStyle = P.ink; g.font = 'bold 22px sans-serif'; g.fillText(this.jp, cx, H * .68);
+    g.font = '13px sans-serif'; g.fillStyle = P.sub; g.fillText(this.ru, cx, H * .82);
+    // ピークランプ
+    const pk = performance.now() - this.peak < 400;
+    g.beginPath(); g.arc(W - 22, 22, 9, 0, 7); g.fillStyle = pk ? '#ff3b2b' : '#5a1a14'; g.fill();
+    if (pk) { g.shadowColor = '#f43'; g.shadowBlur = 14; g.fill(); g.shadowBlur = 0; }
+    g.font = '10px sans-serif'; g.fillStyle = P.sub; g.fillText('PEAK', W - 22, 42);
+    // 針
+    const a = ang(this.pos);
+    g.save(); g.shadowColor = '#0006'; g.shadowBlur = 4; g.shadowOffsetX = 3; g.shadowOffsetY = 3;
+    g.strokeStyle = P.needle; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * (R + 4), cy + Math.sin(a) * (R + 4)); g.stroke(); g.restore();
+    g.fillStyle = P.base; g.fillRect(0, H - 16, W, 16);
+    if (P.glass) { const gl = g.createLinearGradient(0, 0, W, H); gl.addColorStop(0, '#ffffff30'); gl.addColorStop(.4, '#ffffff00'); g.fillStyle = gl; g.fillRect(0, 0, W, H); }
+  }
+  drawBar(P) {          // パソコン通信：文字のバーグラフ
+    const { g, cv } = this, W = cv.width, H = cv.height, n = 16, v = Math.max(0, this.pos) / this.max;
+    g.fillStyle = P.bg; g.fillRect(0, 0, W, H);
+    g.font = 'bold 24px monospace'; g.textBaseline = 'top'; g.textAlign = 'left'; g.fillStyle = P.ink;
+    g.fillText(this.jp, 10, 12); g.textAlign = 'right'; g.fillText(this.target.toFixed(1), W - 10, 12);
+    const bw = (W - 20) / n;
+    for (let i = 0; i < n; i++) {
+      const on = v * n > i + .5; g.fillStyle = on ? (i >= n * .8 ? P.red : P.ink) : P.dim;
+      g.fillRect(10 + i * bw + 2, 70, bw - 4, 56);
+    }
+    g.font = '18px monospace'; g.textAlign = 'left'; g.fillStyle = P.ink; g.fillText(this.ru, 10, 146);
+  }
+}
+const vuSig = new Needle($('vuSig'), { max: 20, jp: '', ru: '' });
+const vuSpd = new Needle($('vuSpd'), { max: 20, jp: '', ru: '' });
+const vuTx = new Needle($('vuTx'), { max: 15, jp: '', ru: '' });
+
+// レーダー
+const radar = { K: 0, px: null, py: null, got: null, sweep: 0, done: 0 };
+function radarInit(K) {
+  radar.K = K; radar.px = new Float32Array(K); radar.py = new Float32Array(K); radar.got = new Float64Array(K); radar.done = 0;
+  for (let i = 0; i < K; i++) {                      // ひまわりの種のならび
+    const r = .9 * Math.sqrt((i + .5) / K), th = i * 2.399963;
+    radar.px[i] = Math.cos(th) * r; radar.py[i] = Math.sin(th) * r;
+  }
+}
+function radarMark(k) { if (radar.got && !radar.got[k]) radar.got[k] = performance.now(); }
+function drawGrid(now, P) {
+  const cv = $('radar'), g = cv.getContext('2d'), W = cv.width, K = radar.K;
+  g.fillStyle = P.bg; g.fillRect(0, 0, W, W);
+  if (!K) return;
+  const cols = Math.ceil(Math.sqrt(K)), cs = W / cols, gap = cs > 8 ? 2 : cs > 4 ? 1 : 0;
+  for (let i = 0; i < K; i++) {
+    const x = (i % cols) * cs, y = Math.floor(i / cols) * cs, t = radar.got[i];
+    if (!t) { g.fillStyle = P.off; g.fillRect(x + gap / 2, y + gap / 2, cs - gap, cs - gap); continue; }
+    const k = Math.max(0, 1 - (now - t) / 600), c = P.on.map((v, j) => Math.round(v + (P.flash[j] - v) * k));
+    g.fillStyle = `rgb(${c})`; g.fillRect(x + gap / 2, y + gap / 2, cs - gap, cs - gap);
+  }
+}
+function drawRadar(now) {
+  const P = THEME_INS[theme].radar;
+  if (P.mode === 'grid') return drawGrid(now, P);
+  const cv = $('radar'), g = cv.getContext('2d'), W = cv.width, C = W / 2, R = W / 2 - 4;
+  radar.sweep = (now / 2200 * Math.PI * 2) % (Math.PI * 2);
+  g.fillStyle = P.bg1; g.fillRect(0, 0, W, W);
+  const bg = g.createRadialGradient(C, C, 0, C, C, R); bg.addColorStop(0, P.bg0); bg.addColorStop(1, P.bg1); g.fillStyle = bg; g.beginPath(); g.arc(C, C, R, 0, 7); g.fill();
+  g.strokeStyle = P.ring; g.lineWidth = 1.5;
+  for (let i = 1; i <= 4; i++) { g.beginPath(); g.arc(C, C, R * i / 4, 0, 7); g.stroke(); }
+  g.beginPath(); g.moveTo(C - R, C); g.lineTo(C + R, C); g.moveTo(C, C - R); g.lineTo(C, C + R); g.stroke();
+  g.fillStyle = P.label; g.font = '14px sans-serif'; g.textAlign = 'center';
+  for (let d = 0; d < 360; d += 30) { const a = d * Math.PI / 180 - Math.PI / 2; g.fillText(d, C + Math.cos(a) * (R - 16), C + Math.sin(a) * (R - 16) + 5); }
+  // 掃引
+  const sw = radar.sweep - Math.PI / 2;
+  for (let i = 0; i < 28; i++) {
+    const a = sw - i * .035; g.strokeStyle = `rgba(${P.sweep},${(1 - i / 28) * .32})`; g.lineWidth = 7;
+    g.beginPath(); g.moveTo(C, C); g.lineTo(C + Math.cos(a) * R, C + Math.sin(a) * R); g.stroke();
+  }
+  g.strokeStyle = P.line; g.lineWidth = 2; g.beginPath(); g.moveTo(C, C); g.lineTo(C + Math.cos(sw) * R, C + Math.sin(sw) * R); g.stroke();
+  // 区画の点
+  const K = radar.K;
+  if (K) {
+    const s = Math.max(2, Math.min(12, R * 1.5 / Math.sqrt(K)));
+    for (let i = 0; i < K; i++) {
+      const x = C + radar.px[i] * R, y = C + radar.py[i] * R, t = radar.got[i];
+      if (!t) { g.fillStyle = P.off; g.fillRect(x - s / 3, y - s / 3, s / 1.5, s / 1.5); continue; }
+      const age = now - t;
+      if (age < 700) { const k = 1 - age / 700; g.fillStyle = `rgba(${P.flash},${.4 + .6 * k})`; g.beginPath(); g.arc(x, y, s * (.6 + k * 1.6), 0, 7); g.fill(); }
+      let a = Math.atan2(y - C, x - C) - sw; a = ((a % 6.2832) + 6.2832) % 6.2832; const lit = Math.max(0, 1 - (6.2832 - a) / 2.5);
+      g.fillStyle = `rgb(${Math.min(255, P.on[0] + lit * P.lit[0])},${Math.min(255, P.on[1] + lit * P.lit[1])},${Math.min(255, P.on[2] + lit * P.lit[2])})`; g.fillRect(x - s / 2.4, y - s / 2.4, s / 1.2, s / 1.2);
+    }
+  }
+  if (radar.done && now - radar.done < 900) { g.fillStyle = `rgba(${P.flash},${.5 * (1 - (now - radar.done) / 900)})`; g.beginPath(); g.arc(C, C, R, 0, 7); g.fill(); }
+}
+// LED バー
+for (let i = 0; i < 25; i++) { const e = document.createElement('i'); if (i >= 18) e.className = 'y'; if (i >= 23) e.className = 'r'; $('ledbar').appendChild(e); }
+function setLed(p) { [...$('ledbar').children].forEach((e, i) => e.classList.toggle('on', p * 25 >= i + .5)); }
+// テレタイプ
+function tty(text, cls = '') {
+  const el = $('tty'), d = document.createElement('div'); d.textContent = text; if (cls) d.className = cls; el.appendChild(d);
+  while (el.children.length > 14) el.removeChild(el.firstChild);
+}
+const hhmmss = () => new Date().toTimeString().slice(0, 8);
+
+/* ================= 送信 ================= */
+let files = [];
+let opt = { size: -100, dens: 1600, speed: 100, readers: 3 };
+let prepared = null, sendTimer = null, wakeLock = null;
+const DENS_NAME = { 400: '粗', 800: '中', 1200: '細', 1600: '極細' };
+
+function segSetup(id, key, after) {
   $(id).addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     [...$(id).children].forEach(x => x.classList.toggle('on', x === b));
-    opt[key] = +b.dataset.v; prepare();
+    opt[key] = +b.dataset.v; after && after();
   });
 }
-$('segReaders').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; [...$('segReaders').children].forEach(x => x.classList.toggle('on', x === b)); opt.readers = +b.dataset.v; });
-segSetup('segSize', 'size'); segSetup('segDens', 'dens'); segSetup('segSpeed', 'speed');
+segSetup('segSize', 'size', prepare); segSetup('segDens', 'dens', prepare); segSetup('segSpeed', 'speed', prepare); segSetup('segReaders', 'readers');
 
 $('pickBtn').onclick = () => $('fileIn').click();
 $('fileIn').onchange = e => {
-  for (const f of e.target.files) files.push({ file: f, url: f.type.startsWith('image/') ? URL.createObjectURL(f) : null });
+  for (const f of e.target.files) files.push({ file: f, url: f.type.startsWith('image/') ? URL.createObjectURL(f) : null, r: (Math.random() * 6 - 3).toFixed(1) });
   e.target.value = ''; renderFiles(); prepare();
 };
 function renderFiles() {
   const el = $('fileList'); el.innerHTML = '';
   files.forEach((it, i) => {
-    const d = document.createElement('div'); d.className = 'fi';
-    d.innerHTML = `<div class="th" ${it.url ? `style="background-image:url(${it.url})"` : ''}>${it.url ? '' : '📄'}</div><div></div><button class="x">×</button>`;
-    d.children[1].textContent = it.file.name;
+    const d = document.createElement('div'); d.className = 'tag'; d.style.setProperty('--r', it.r + 'deg');
+    d.innerHTML = `<div class="th" ${it.url ? `style="background-image:url(${it.url})"` : ''}>${it.url ? '' : '📄'}</div><div class="no">№${String(i + 1).padStart(3, '0')}</div><div class="nm"></div><button class="x">×</button>`;
+    d.querySelector('.nm').textContent = it.file.name;
     d.querySelector('.x').onclick = () => { if (it.url) URL.revokeObjectURL(it.url); files.splice(i, 1); renderFiles(); prepare(); };
     el.appendChild(d);
   });
@@ -12734,8 +13430,8 @@ let prepSeq = 0;
 async function prepare() {
   const my = ++prepSeq;
   prepared = null; $('startSend').disabled = true;
-  if (!files.length) { $('est').textContent = 'ファイルをえらんでね'; return; }
-  $('est').textContent = 'じゅんび中…';
+  if (!files.length) { $('estMsg').textContent = tt('estNone'); ['vEstKB', 'vEstQR', 'vEstSec'].forEach(id => setVFD($(id), '----')); return; }
+  $('estMsg').textContent = '梱包中…';
   try {
     const items = [];
     for (const it of files) {
@@ -12755,11 +13451,10 @@ async function prepare() {
     const sess = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random() * 32 | 0]).join('');
     prepared = { z, K, B, L, sess, items };
     const sec = K * 1.15 * opt.speed / 1000;
-    const tstr = sec < 90 ? sec.toFixed(1) + '秒' : (sec / 60).toFixed(1) + '分';
-    $('est').innerHTML = `合計 ${fmtKB(rawLen)} → 圧縮 ${fmtKB(L)}／QR ${K}まいぶん<br>めやす：だいたい <b>${tstr}</b>（読みのがしなしの場合）` +
-      (sec > 60 ? `<br><span class="warn">⚠ 長めだよ。端末を固定して、のんびり待ってね</span>` : '');
+    setVFD($('vEstKB'), (rawLen / 1024).toFixed(1)); setVFD($('vEstQR'), String(K)); setVFD($('vEstSec'), sec.toFixed(1));
+    $('estMsg').innerHTML = `圧縮後 ${fmtKB(L)}。予定は読みのがしなしの場合。` + (sec > 60 ? `<br><span class="warn">⚠ 長時間の通信になる。端末を固定して待機せよ。</span>` : '');
     $('startSend').disabled = false;
-  } catch (e) { $('est').textContent = 'じゅんびに失敗：' + e.message; }
+  } catch (e) { $('estMsg').textContent = '梱包に失敗：' + e.message; }
 }
 
 function makePacket(seed) {
@@ -12769,14 +13464,14 @@ function makePacket(seed) {
     const st = i * B, en = Math.min(L, st + B);
     for (let j = st; j < en; j++) blk[j - st] ^= z[j];
   }
-  return `HB:${sess}:${K}:${L}:${seed}:` + b45enc(blk);
+  return `HC:${sess}:${K}:${L}:${seed}:${opt.speed}:` + b45enc(blk);
 }
 
 function drawQR(text) {
   const qr = qrcode(0, 'L'); qr.addData(text, 'Alphanumeric'); qr.make();
   const n = qr.getModuleCount(), quiet = 4, tot = n + quiet * 2;
   const cv = $('qrCanvas');
-  const avail = Math.min(innerWidth * 0.96, innerHeight * 0.8) * devicePixelRatio;
+  const avail = Math.min(innerWidth * 0.94, innerHeight * 0.66) * devicePixelRatio;
   const cell = Math.max(1, Math.floor(avail / tot));
   cv.width = cv.height = tot * cell;
   cv.style.width = cv.style.height = (tot * cell / devicePixelRatio) + 'px';
@@ -12788,18 +13483,19 @@ function drawQR(text) {
 $('startSend').onclick = async () => {
   if (!prepared) return;
   $('sendView').classList.add('on');
+  setVFD($('sendCh'), 'CH ' + prepared.sess);
   try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (e) {}
+  SND.start();
   let seed = 0, last = 0; const t0 = performance.now(), shown = [];
   const step = () => {
-    const n = drawQR(makePacket(seed));
+    drawQR(makePacket(seed));
     const now = performance.now();
     shown.push(now); while (shown.length && now - shown[0] > 2000) shown.shift();
-    const { K } = prepared;
-    $('sendInfo').textContent = (K <= DENSE_MAX ? (seed < K ? `そのまま ${seed + 1}/${K}` : `まぜ #${seed - K + 1}`) : `まぜ #${seed + 1}（必要 約${Math.ceil(K * 1.08)}）`) +
-      `　QR ${n}×${n}　${((now - t0) / 1000).toFixed(1)}秒　実際 ${(shown.length / Math.min(2, (now - t0) / 1000 || 1)).toFixed(1)}まい/秒`;
+    vuTx.set(shown.length / Math.min(2, Math.max(.3, (now - t0) / 1000))); vuTx.kick(.03);
+    setVFD($('sendSeq'), String(seed + 1)); setVFD($('sendSec'), ((now - t0) / 1000).toFixed(1));
+    if (now - t0 > 1900) SND.txBlip(seed);
     seed++;
   };
-  // 画面の書きかえ（60Hzなど）に合わせて出す：QRが半分だけ変わった状態を撮られにくい
   const loop = now => {
     if (!sendTimer) return;
     if (now - last >= opt.speed - 8) { last = now; step(); }
@@ -12808,7 +13504,7 @@ $('startSend').onclick = async () => {
   sendTimer = requestAnimationFrame(loop);
 };
 $('stopSend').onclick = () => {
-  cancelAnimationFrame(sendTimer); sendTimer = null;
+  cancelAnimationFrame(sendTimer); sendTimer = null; vuTx.set(0);
   $('sendView').classList.remove('on');
   try { wakeLock?.release(); } catch (e) {} wakeLock = null;
 };
@@ -12816,43 +13512,47 @@ document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'visible' && sendTimer) { try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (e) {} }
 });
 
-/* ================= 受けとる ================= */
+/* ================= 受信 ================= */
 let stream = null, facing = 'environment', camId = null, mirrorManual = null, detector = null, scanning = false;
-let rx = null;                      // 受信中のセッション
+let rx = null;
 const doneSess = new Set();
-const received = [];                // {name,type,bytes,url}
+const received = [];
 const hitTimes = [], newTimes = [];
+let receiptNo = 0;
 
-function newRx(sess, K, L) {
+function newRx(sess, K, L, spd) {
   allMs.length = 0;
-  rx = { sess, K, L, B: 0, hits: 0, dense: K <= DENSE_MAX && K > 1, piv: new Array(K).fill(null), rank: 0, known: new Array(K).fill(null), nKnown: 0, pending: [], seen: new Set(), used: 0, t0: performance.now(), done: false };
-  const g = $('grid'); g.innerHTML = '';
-  const cs = K > 2000 ? 3 : K > 600 ? 5 : 10;
-  g.style.setProperty('--cs', cs + 'px');
-  const fr = document.createDocumentFragment();
-  for (let i = 0; i < K; i++) fr.appendChild(document.createElement('i'));
-  g.appendChild(fr);
-  $('recvMsg').textContent = `受信中（${sess}）：QR ${K}まいぶん`;
+  rx = { sess, K, L, spd, B: 0, hits: 0, dense: K <= DENSE_MAX && K > 1, piv: new Array(K).fill(null), rank: 0, known: new Array(K).fill(null), nKnown: 0, pending: [], seen: new Set(), used: 0, t0: performance.now(), done: false };
+  radarInit(K); setVFD($('recvCh'), 'CH ' + sess);
+  $('stamp').classList.remove('go');
+  tty(`${hhmmss()} 搬送波捕捉 CH ${sess}`, 'hd');
+  tty(`${hhmmss()} 区画数 ${K}  総量 ${fmtKB(L)}`);
+  $('recvMsg').textContent = `受信中：CH ${sess}・QR ${K}枚ぶん`;
+  SND.start();
 }
 
 function handleText(txt) {
-  const m = /^HB:([0-9A-Z]{4}):(\d+):(\d+):(\d+):(.*)$/s.exec(txt);
+  const m = /^H([BC]):([0-9A-Z]{4}):(\d+):(\d+):(\d+):(.*)$/s.exec(txt);
   if (!m) return;
-  const sess = m[1], K = +m[2], L = +m[3], seed = +m[4];
-  hitTimes.push(performance.now());
+  let sess = m[2], K = +m[3], L = +m[4], seed = +m[5], rest = m[6], spd = 0;
+  if (m[1] === 'C') { const k = rest.indexOf(':'); if (k < 0) return; spd = +rest.slice(0, k); rest = rest.slice(k + 1); }
+  hitTimes.push(performance.now()); vuSig.kick(.025);
   if (doneSess.has(sess)) return;
-  if (!rx || rx.sess !== sess) newRx(sess, K, L);
+  if (!rx || rx.sess !== sess) newRx(sess, K, L, spd);
   rx.hits++;
-  if (rx.seen.has(seed)) return;
+  if (rx.seen.has(seed)) { SND.rxDup(); return; }
   rx.seen.add(seed);
-  let data; try { data = b45dec(m[5]); } catch (e) { return; }
+  let data; try { data = b45dec(rest); } catch (e) { return; }
   rx.B = data.length;
   const before = rx.nKnown;
   if (rx.dense) addDense(denseRow(seed, K), data);
   else addEquation(new Set(blockIndices(seed, K)), data);
-  if (rx.nKnown > before) newTimes.push(performance.now());
   rx.used++;
-  flash();
+  if (rx.nKnown > before) {
+    newTimes.push(performance.now()); vuSpd.kick(.04);
+    SND.rxNew(rx.nKnown / rx.K * 100);
+    tty(`${hhmmss()} ${tt('blk')} ${String(seed).padStart(4, '0')} 受信 ✓  ${rx.nKnown}/${rx.K}`, 'ok');
+  } else SND.rxDup();
   if (rx.nKnown === rx.K) finish();
 }
 
@@ -12864,9 +13564,8 @@ function addDense(row, data) {
     const pv = rx.piv[c];
     if (pv) { for (let w = c >> 5; w < W; w++) row[w] ^= pv.row[w]; xorInto(data, pv.data); }
     else {
-      rx.piv[c] = { row, data }; rx.rank++; rx.nKnown = rx.rank;
-      $('grid').children[c]?.classList.add('ok');
-      if (rx.rank === K) {                 // うしろから代入してとく
+      rx.piv[c] = { row, data }; rx.rank++; rx.nKnown = rx.rank; radarMark(c);
+      if (rx.rank === K) {
         for (let k = K - 1; k >= 0; k--) {
           const P = rx.piv[k];
           for (let j = k + 1; j < K; j++) if (bit(P.row, j)) xorInto(P.data, rx.known[j]);
@@ -12890,8 +13589,7 @@ function resolve(i, data) {
   while (queue.length) {
     const [k, d] = queue.pop();
     if (rx.known[k]) continue;
-    rx.known[k] = d; rx.nKnown++;
-    $('grid').children[k]?.classList.add('ok');
+    rx.known[k] = d; rx.nKnown++; radarMark(k);
     const rest = [];
     for (const eq of rx.pending) {
       if (eq.idx.has(k)) { xorInto(eq.data, d); eq.idx.delete(k); }
@@ -12902,13 +13600,6 @@ function resolve(i, data) {
   }
 }
 
-function updateGrid() {
-  const cells = $('grid').children;
-  for (let i = 0; i < rx.K; i++) cells[i]?.classList.toggle('ok', !!rx.known[i]);
-}
-let flashT;
-function flash() { $('flash').classList.add('hit'); clearTimeout(flashT); flashT = setTimeout(() => $('flash').classList.remove('hit'), 120); }
-
 async function finish() {
   rx.done = true; doneSess.add(rx.sess);
   const sec = (performance.now() - rx.t0) / 1000;
@@ -12917,25 +13608,31 @@ async function finish() {
   try {
     const raw = await inflate(z.subarray(0, rx.L));
     const fs = parsePayload(raw);
-    fs.forEach(f => { f.url = URL.createObjectURL(new Blob([f.bytes], { type: f.type })); received.unshift(f); });
+    fs.forEach(f => { f.url = URL.createObjectURL(new Blob([f.bytes], { type: f.type })); f.no = ++receiptNo; f.r = (Math.random() * 3 - 1.5).toFixed(1); received.unshift(f); });
     const kbs = raw.length / 1024 / Math.max(sec, 0.05);
-    $('mKBs').textContent = kbs.toFixed(1);
-    $('recvMsg').innerHTML = `✅ 完成！ ${fs.length}こ・${fmtKB(raw.length)}を ${sec.toFixed(1)}秒（${kbs.toFixed(1)}KB/秒）。QR ${rx.used}まい使用／必要 ${rx.K}まい<br>` +
-      `<small>平均：読めた ${(rx.hits / Math.max(sec, 0.05)).toFixed(1)}回/秒` +
-      (allMs.length ? `・1回 ${Math.round(allMs.reduce((a, b) => a + b, 0) / allMs.length)}ms・${engineName === 'jsQR' ? '読む係 ' + opt.readers + '人' : engineName}` : `・${engineName}`) + `</small>`;
+    rx.finalKBs = kbs;
+    radar.done = performance.now();
+    const st = $('stamp'); setVFD($('stampDt'), new Date().toTimeString().slice(0, 8)); st.classList.remove('go'); void st.offsetWidth; st.classList.add('go');
+    setTimeout(() => { $('instPanel').classList.add('shake'); setTimeout(() => $('instPanel').classList.remove('shake'), 350); }, 200);
+    SND.done(); navigator.vibrate?.([60, 40, 120]);
+    const avgMs = allMs.length ? Math.round(allMs.reduce((a, b) => a + b, 0) / allMs.length) : 0;
+    tty(`${hhmmss()} ${tt('st')} ${tt('stS')}`, 'hd');
+    tty(`${fs.length}件 ${fmtKB(raw.length)} / ${sec.toFixed(1)}秒 / ${kbs.toFixed(1)}KB/秒`);
+    $('recvMsg').innerHTML = `完了：${fs.length}件・${fmtKB(raw.length)}を ${sec.toFixed(1)}秒（${kbs.toFixed(1)}KB/秒）。QR ${rx.used}枚使用／必要 ${rx.K}枚<br><small>` +
+      `送信側：${rx.spd ? rx.spd + 'ms' : '?'}・密度 ${DENS_NAME[rx.B] || rx.B}　受信側：読めた ${(rx.hits / Math.max(sec, .05)).toFixed(1)}回/秒` +
+      (engineName === 'jsQR' ? `・1回 ${avgMs}ms・読む係 ${opt.readers}人` : `・${engineName}`) + `</small>`;
     renderGot();
-    navigator.vibrate?.(150);
-    if ($('autoStop').checked) { stopCam(); $('camWrap').classList.add('hidden'); }
-  } catch (e) { $('recvMsg').textContent = 'ひらけなかった：' + e.message; }
+    if ($('autoStop').checked) setTimeout(() => stopCam(), 600);
+  } catch (e) { $('recvMsg').textContent = '復元に失敗：' + e.message; }
 }
 
 function renderGot() {
   const el = $('gotList'); el.innerHTML = '';
   received.forEach(f => {
-    const d = document.createElement('div'); d.className = 'got';
+    const d = document.createElement('div'); d.className = 'receipt'; d.style.setProperty('--r', f.r + 'deg');
     const isImg = f.type.startsWith('image/');
-    d.innerHTML = `${isImg ? `<img src="${f.url}">` : '<div style="width:80px;text-align:center;font-size:30px">📄</div>'}<div class="nm"></div><a class="btn" download>保存</a>${navigator.canShare ? '<button class="btn">共有</button>' : ''}`;
-    d.querySelector('.nm').textContent = `${f.name}（${fmtKB(f.bytes.length)}）`;
+    d.innerHTML = `${isImg ? `<img src="${f.url}">` : '<div class="ic">📄</div>'}<div class="nm"><small>№${String(f.no).padStart(4, '0')}</small><span></span></div><a class="key" download>保存</a>${navigator.canShare ? '<button class="key">共有</button>' : ''}${tt('rcpt') ? `<div class="mini">${tt('rcpt')}</div>` : ''}`;
+    d.querySelector('.nm span').textContent = `${f.name}（${fmtKB(f.bytes.length)}）`;
     const a = d.querySelector('a'); a.href = f.url; a.download = f.name;
     const sb = d.querySelector('button'); if (sb) sb.onclick = () => shareFiles([f]);
     el.appendChild(d);
@@ -12946,35 +13643,72 @@ async function shareFiles(list) {
   const fl = list.map(f => new File([f.bytes], f.name, { type: f.type }));
   try {
     if (navigator.canShare({ files: fl })) await navigator.share({ files: fl });
-    else alert('この端末では共有できないみたい。保存ボタンを使ってね');
+    else alert('この端末では共有できない。保存ボタンを使用せよ。');
   } catch (e) {}
 }
 $('shareAll').onclick = () => shareFiles(received);
 
 $('recvReset').onclick = () => {
-  rx = null; doneSess.clear(); $('grid').innerHTML = ''; $('recvMsg').textContent = 'QRが見えたら自動で読みはじめるよ';
-  ['mPct', 'mSec'].forEach(id => $(id).textContent = id === 'mPct' ? '0%' : '0.0'); $('mKBs').textContent = '-'; $('mOver').textContent = '-'; $('bar').style.width = '0';
+  rx = null; doneSess.clear(); radarInit(0); $('stamp').classList.remove('go');
+  setVFD($('recvCh'), 'CH ----'); $('recvMsg').textContent = tt('wait');
+  tty(`${hhmmss()} リセット`, 'hd');
 };
 
-// メーター
+// 数値の更新
 setInterval(() => {
   const now = performance.now();
   while (hitTimes.length && now - hitTimes[0] > 2000) hitTimes.shift();
   while (newTimes.length && now - newTimes[0] > 2000) newTimes.shift();
-  $('mFps').textContent = (hitTimes.length / 2).toFixed(1);
+  vuSig.set(hitTimes.length / 2);
+  setVFD($('vNew'), (newTimes.length / 2).toFixed(1));
   if (stream) $('engine').textContent = engineText();
-  $('mNew').textContent = (newTimes.length / 2).toFixed(1);
   if (rx) {
-    const pct = rx.nKnown / rx.K * 100;
-    $('mPct').textContent = pct.toFixed(0) + '%'; $('bar').style.width = pct + '%';
-    $('mOver').textContent = `${rx.used}/${rx.K}`;
+    const p = rx.nKnown / rx.K;
+    $('radarPct').textContent = Math.floor(p * 100); setLed(p);
+    setVFD($('vOver'), `${rx.used}-${rx.K}`);
     if (!rx.done) {
       const sec = (now - rx.t0) / 1000;
-      $('mSec').textContent = sec.toFixed(1);
-      $('mKBs').textContent = (rx.nKnown * rx.B / 1024 / Math.max(sec, 0.05)).toFixed(1);
-    }
+      setVFD($('vSec'), sec.toFixed(1));
+      vuSpd.set(newTimes.length ? rx.nKnown * rx.B / 1024 / Math.max(sec, 0.05) : 0);
+    } else vuSpd.set(now - radar.done < 2500 ? rx.finalKBs : 0);
+  } else { $('radarPct').textContent = '0'; setLed(0); vuSpd.set(0); }
+}, 200);
+
+// 描画ループ
+function frame(now) {
+  if (!$('paneRecv').classList.contains('hidden')) {
+    vuSig.step(); vuSpd.step(); vuSig.draw(); vuSpd.draw(); drawRadar(now); drawScope(now);
   }
-}, 250);
+  if (sendTimer) { vuTx.step(); vuTx.draw(); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// 受信機の画面：QRを捕捉したら枠をかぶせる
+let lastLockSound = 0;
+function drawScope(now) {
+  const cv = $('scopeOv'), sc = $('scope'), v = $('video');
+  const W = sc.clientWidth, H = sc.clientHeight, dpr = devicePixelRatio || 1;
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  if (!stream) return;
+  if (theme !== 'plain') {
+  g.strokeStyle = '#5bd87788'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(W / 2 - 16, H / 2); g.lineTo(W / 2 + 16, H / 2); g.moveTo(W / 2, H / 2 - 16); g.lineTo(W / 2, H / 2 + 16); g.stroke();
+  for (let i = 1; i < 4; i++) { g.strokeStyle = '#5bd87722'; g.beginPath(); g.moveTo(W * i / 4, 0); g.lineTo(W * i / 4, H); g.moveTo(0, H * i / 4); g.lineTo(W, H * i / 4); g.stroke(); }
+  }
+  if (!qrBox || now - qrBox.t > 500 || !v.videoWidth) return;
+  const s = Math.max(W / v.videoWidth, H / v.videoHeight), ox = (W - v.videoWidth * s) / 2, oy = (H - v.videoHeight * s) / 2;
+  let x0 = ox + qrBox.x0 * s, x1 = ox + qrBox.x1 * s; const y0 = oy + qrBox.y0 * s, y1 = oy + qrBox.y1 * s;
+  if (v.classList.contains('mirror')) [x0, x1] = [W - x1, W - x0];
+  const L = Math.min(28, (x1 - x0) / 4), a = 1 - (now - qrBox.t) / 500;
+  g.strokeStyle = `rgba(150,255,170,${a})`; g.lineWidth = 3; g.shadowColor = '#3f6'; g.shadowBlur = 10;
+  g.beginPath();
+  g.moveTo(x0, y0 + L); g.lineTo(x0, y0); g.lineTo(x0 + L, y0); g.moveTo(x1 - L, y0); g.lineTo(x1, y0); g.lineTo(x1, y0 + L);
+  g.moveTo(x1, y1 - L); g.lineTo(x1, y1); g.lineTo(x1 - L, y1); g.moveTo(x0 + L, y1); g.lineTo(x0, y1); g.lineTo(x0, y1 - L);
+  g.stroke(); g.shadowBlur = 0;
+  g.fillStyle = `rgba(150,255,170,${a})`; g.font = 'bold 12px sans-serif'; g.fillText(tt('lock'), x0, Math.max(14, y0 - 6));
+}
 
 // 読みとりエンジン
 async function setupEngine() {
@@ -12986,22 +13720,13 @@ async function setupEngine() {
   }
   engineName = 'jsQR';
 }
-// jsQR の読む係（Worker）を必要な人数だけ用意
 let workerURL = null;
 const pool = [];
 function ensureWorkers(n) {
   if (!workerURL) workerURL = URL.createObjectURL(new Blob([$('jsqrSrc').textContent + `
-let oc = null, og = null;
 self.onmessage = e => {
   const d = e.data, t0 = performance.now();
-  let px = d.buf ? new Uint8ClampedArray(d.buf) : null;
-  if (d.bmp) {                       // 切り出し・縮小はこちらでやる（画面側を軽く）
-    if (!oc) { oc = new OffscreenCanvas(d.w, d.h); og = oc.getContext('2d', { willReadFrequently: true }); }
-    if (oc.width !== d.w || oc.height !== d.h) { oc.width = d.w; oc.height = d.h; }
-    og.drawImage(d.bmp, 0, 0, d.w, d.h); d.bmp.close();
-    px = og.getImageData(0, 0, d.w, d.h).data;
-  }
-  const r = jsQR(px, d.w, d.h, { inversionAttempts: 'dontInvert' });
+  const r = jsQR(new Uint8ClampedArray(d.buf), d.w, d.h, { inversionAttempts: 'dontInvert' });
   self.postMessage({ data: r ? r.data : null, loc: r ? r.location : null, ver: r ? r.version : 0, sx: d.sx, sy: d.sy, sc: d.sc, ms: performance.now() - t0 });
 };`], { type: 'text/javascript' }));
   while (pool.length < n) {
@@ -13043,30 +13768,32 @@ $('mirrorBtn').onclick = () => { const v = $('video'); mirrorManual = !v.classLi
 
 async function startCam() {
   stopCam();
-  if (!navigator.mediaDevices?.getUserMedia) { alert('このブラウザではカメラが使えないみたい（https で開いてる？）'); return; }
+  ac();
+  if (!navigator.mediaDevices?.getUserMedia) { alert('このブラウザではカメラが使えない（https で開いているか確認）'); return; }
   try { stream = await openStream(); }
-  catch (e) { alert('カメラが使えなかった：' + e.name + ' ' + e.message + '\n（ほかのアプリがカメラを使ってない？ブラウザのカメラ許可は？）'); return; }
+  catch (e) { alert('カメラが使えなかった：' + e.name + ' ' + e.message + '\n（他のアプリがカメラを使用中？ブラウザのカメラ許可は？）'); return; }
   const v = $('video'); v.srcObject = stream; await v.play();
   const tr = stream.getVideoTracks()[0], st = tr.getSettings?.() || {};
-  // 前カメラ・PCのカメラは左右反転して表示（読みとりには影響しない）
   const isFront = st.facingMode ? st.facingMode === 'user' : (!isMobile || facing === 'user');
   v.classList.toggle('mirror', mirrorManual ?? isFront);
   const devs = await listCams();
-  $('camWrap').classList.remove('hidden'); $('camSwitch').disabled = devs.length < 2 && !isMobile; $('mirrorBtn').disabled = false;
-  $('camStart').textContent = '📷 カメラ停止';
-  $('engine').dataset.res = `${v.videoWidth}×${v.videoHeight}`;
+  $('scopeIdle').classList.add('hidden'); $('camSwitch').disabled = devs.length < 2 && !isMobile; $('mirrorBtn').disabled = false;
+  $('camStart').textContent = tt('camOff'); $('camStart').classList.add('on'); $('lampRx').classList.add('on');
   if (!engineName) await setupEngine();
+  tty(`${hhmmss()} 受信機 起動 ${v.videoWidth}×${v.videoHeight}`);
   scanning = true; scanLoop();
 }
 function stopCam() {
+  if (stream) tty(`${hhmmss()} 受信機 停止`);
   scanning = false;
   stream?.getTracks().forEach(t => t.stop()); stream = null;
-  $('camStart').textContent = '📷 カメラ開始';
+  $('camStart').textContent = tt('camOn'); $('camStart').classList.remove('on'); $('scopeIdle').classList.remove('hidden'); $('lampRx').classList.remove('on');
+  $('engine').textContent = '';
 }
-$('camStart').onclick = () => stream ? (stopCam(), $('camWrap').classList.add('hidden')) : startCam();
+$('camStart').onclick = () => stream ? stopCam() : startCam();
 $('camSwitch').onclick = async () => {
   const opts = [...$('camSel').options].map(o => o.value).filter(Boolean);
-  if (opts.length >= 2) {                       // 一覧があれば順番に切りかえ
+  if (opts.length >= 2) {
     const cur = stream?.getVideoTracks()[0]?.getSettings?.().deviceId;
     camId = opts[(opts.indexOf(cur) + 1) % opts.length];
   } else { camId = null; facing = facing === 'environment' ? 'user' : 'environment'; }
@@ -13075,40 +13802,36 @@ $('camSwitch').onclick = async () => {
 
 const scv = document.createElement('canvas'), sg = scv.getContext('2d', { willReadFrequently: true });
 let engineName = '', lastHit = 0, lastPost = 0, qrBox = null;
-let useBitmap = false;   // createImageBitmap 方式はためしたら遅かったので使わない
-const allMs = [];
-const decodeMs = [];
+const allMs = [], decodeMs = [];
 function onWorkerResult(w, r) {
   w.busy = false;
   decodeMs.push(r.ms); if (decodeMs.length > 20) decodeMs.shift();
   if (rx && !rx.done) allMs.push(r.ms);
   if (!r.data) return;
-  lastHit = performance.now();
-  if (r.loc) {     // 見つかった場所と細かさを覚えて、次はそのまわりだけ、ちょうどいい大きさで読む
+  gotLock(performance.now());
+  if (r.loc) {
     const L = r.loc, xs = [L.topLeftCorner.x, L.topRightCorner.x, L.bottomLeftCorner.x, L.bottomRightCorner.x], ys = [L.topLeftCorner.y, L.topRightCorner.y, L.bottomLeftCorner.y, L.bottomRightCorner.y];
     qrBox = { x0: r.sx + Math.min(...xs) / r.sc, y0: r.sy + Math.min(...ys) / r.sc, x1: r.sx + Math.max(...xs) / r.sc, y1: r.sy + Math.max(...ys) / r.sc, t: lastHit, mods: 17 + 4 * (r.ver || 25) };
   }
   handleText(r.data);
 }
+function gotLock(now) {
+  if (now - lastHit > 2000 && now - lastLockSound > 2000) { SND.lock(); lastLockSound = now; }
+  lastHit = now;
+}
 function postFrame(v, w) {
   const now = performance.now();
   const VW = v.videoWidth, VH = v.videoHeight;
   let sx = 0, sy = 0, sw = VW, sh = VH;
-  let sc = Math.min(1, 960 / Math.max(VW, VH));             // 全体をさがすときは 960px
+  let sc = Math.min(1, 960 / Math.max(VW, VH));
   if (qrBox && now - qrBox.t < 1000) {
     const bw = qrBox.x1 - qrBox.x0, bh = qrBox.y1 - qrBox.y0, side = Math.max(bw, bh), m = side * 0.3;
     sx = Math.max(0, qrBox.x0 - m); sy = Math.max(0, qrBox.y0 - m);
     sw = Math.min(VW, qrBox.x1 + m) - sx; sh = Math.min(VH, qrBox.y1 + m) - sy;
-    sc = Math.min(1, (qrBox.mods + 2) * 3.5 / side);         // 点1つ ≒ 3.5px
+    sc = Math.min(1, (qrBox.mods + 2) * 3.5 / side);
   }
   const cw = Math.max(1, Math.round(sw * sc)), ch = Math.max(1, Math.round(sh * sc));
   w.busy = true; lastPost = now;
-  if (useBitmap) {
-    createImageBitmap(v, sx, sy, sw, sh).then(bmp => {
-      w.wk.postMessage({ w: cw, h: ch, bmp, sx, sy, sc }, [bmp]);
-    }).catch(() => { useBitmap = false; w.busy = false; });
-    return;
-  }
   scv.width = cw; scv.height = ch; sg.drawImage(v, sx, sy, sw, sh, 0, 0, cw, ch);
   const id = sg.getImageData(0, 0, cw, ch);
   w.wk.postMessage({ w: cw, h: ch, buf: id.data.buffer, sx, sy, sc }, [id.data.buffer]);
@@ -13120,11 +13843,14 @@ async function scanLoop() {
       try {
         if (detector) {
           const codes = await detector.detect(v);
-          if (codes.length) lastHit = performance.now();
-          for (const c of codes) handleText(c.rawValue);
+          for (const c of codes) {
+            const now = performance.now(); gotLock(now);
+            const b = c.boundingBox; if (b) qrBox = { x0: b.x, y0: b.y, x1: b.x + b.width, y1: b.y + b.height, t: now, mods: 0 };
+            handleText(c.rawValue);
+          }
         } else {
           const now = performance.now();
-          const idle = now - lastHit > 2000;                  // 2秒QRがないときは省エネ
+          const idle = now - lastHit > 2000;
           const limit = idle ? 1 : opt.readers;
           ensureWorkers(opt.readers);
           if (!(idle && now - lastPost < 200)) {
@@ -13140,22 +13866,26 @@ async function scanLoop() {
 function engineText() {
   const v = $('video');
   if (!engineName) return '';
-  let t = '読みとり：' + (engineName === 'jsQR' ? `jsQR（読む係 ${opt.readers}人）` : 'BarcodeDetector（はやい方）');
+  let t = '解読：' + (engineName === 'jsQR' ? `jsQR・読む係 ${opt.readers}人` : 'BarcodeDetector');
   if (engineName === 'jsQR' && decodeMs.length) {
     const idle = performance.now() - lastHit > 2000;
-    t += `　1回 ${Math.round(decodeMs.reduce((a, b) => a + b, 0) / decodeMs.length)}ms` + (idle ? '　（待機中・省エネ）' : '');
+    t += `・1回 ${Math.round(decodeMs.reduce((a, b) => a + b, 0) / decodeMs.length)}ms` + (idle ? '・待機（節電）' : '');
   }
-  if (v.videoWidth) t += `　カメラ ${v.videoWidth}×${v.videoHeight}`;
+  if (v.videoWidth) t += `・カメラ ${v.videoWidth}×${v.videoHeight}`;
   return t;
 }
 
-/* ================= タブ ================= */
+/* ================= モード切替 ================= */
 function tab(which) {
   $('tabSend').classList.toggle('on', which === 'send'); $('tabRecv').classList.toggle('on', which === 'recv');
   $('paneSend').classList.toggle('hidden', which !== 'send'); $('paneRecv').classList.toggle('hidden', which !== 'recv');
-  if (which === 'send') { stopCam(); $('camWrap').classList.add('hidden'); }
+  $('lampTx').classList.toggle('on', which === 'send');
+  if (which === 'send') stopCam();
 }
 $('tabSend').onclick = () => tab('send'); $('tabRecv').onclick = () => tab('recv');
+$('themeSel').onchange = e => { applyTheme(e.target.value); SND.clunk(); };
+applyTheme(theme);
+tab('send');
 
 // テスト用フック
 window.__hb = { b45enc, b45dec, blockIndices, makePacket: s => makePacket(s), handleText, get prepared() { return prepared; }, get rx() { return rx; }, received, deflate, buildPayload, setPrepared: p => prepared = p };
