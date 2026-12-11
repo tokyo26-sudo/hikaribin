@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ひかり便 v0.3</title>
+<title>ひかり便 v0.4</title>
 <style>
   :root{--bg:#f6f4ee;--ink:#222;--sub:#777;--acc:#e8a317;--acc2:#2a7de1;--ok:#2aa36b;--card:#fff;--line:#ddd}
   *{box-sizing:border-box}
@@ -63,7 +63,7 @@
 </head>
 <body>
 <header>
-  <h1>ひかり<span>便</span></h1><span class="ver">v0.3</span>
+  <h1>ひかり<span>便</span></h1><span class="ver">v0.4</span>
   <div class="tabs"><button id="tabSend" class="on">送る</button><button id="tabRecv">受けとる</button></div>
 </header>
 
@@ -12554,7 +12554,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
 <script>
 'use strict';
-const VER = '0.3';
+const VER = '0.4';
 const $ = id => document.getElementById(id);
 
 /* ================= base45 (RFC 9285) ================= */
@@ -12816,7 +12816,8 @@ const received = [];                // {name,type,bytes,url}
 const hitTimes = [], newTimes = [];
 
 function newRx(sess, K, L) {
-  rx = { sess, K, L, B: 0, dense: K <= DENSE_MAX && K > 1, piv: new Array(K).fill(null), rank: 0, known: new Array(K).fill(null), nKnown: 0, pending: [], seen: new Set(), used: 0, t0: performance.now(), done: false };
+  allMs.length = 0;
+  rx = { sess, K, L, B: 0, hits: 0, dense: K <= DENSE_MAX && K > 1, piv: new Array(K).fill(null), rank: 0, known: new Array(K).fill(null), nKnown: 0, pending: [], seen: new Set(), used: 0, t0: performance.now(), done: false };
   const g = $('grid'); g.innerHTML = '';
   const cs = K > 2000 ? 3 : K > 600 ? 5 : 10;
   g.style.setProperty('--cs', cs + 'px');
@@ -12833,6 +12834,7 @@ function handleText(txt) {
   hitTimes.push(performance.now());
   if (doneSess.has(sess)) return;
   if (!rx || rx.sess !== sess) newRx(sess, K, L);
+  rx.hits++;
   if (rx.seen.has(seed)) return;
   rx.seen.add(seed);
   let data; try { data = b45dec(m[5]); } catch (e) { return; }
@@ -12910,7 +12912,9 @@ async function finish() {
     fs.forEach(f => { f.url = URL.createObjectURL(new Blob([f.bytes], { type: f.type })); received.unshift(f); });
     const kbs = raw.length / 1024 / Math.max(sec, 0.05);
     $('mKBs').textContent = kbs.toFixed(1);
-    $('recvMsg').innerHTML = `✅ 完成！ ${fs.length}こ・${fmtKB(raw.length)}を ${sec.toFixed(1)}秒（${kbs.toFixed(1)}KB/秒）。QR ${rx.used}まい使用／必要 ${rx.K}まい`;
+    $('recvMsg').innerHTML = `✅ 完成！ ${fs.length}こ・${fmtKB(raw.length)}を ${sec.toFixed(1)}秒（${kbs.toFixed(1)}KB/秒）。QR ${rx.used}まい使用／必要 ${rx.K}まい<br>` +
+      `<small>平均：読めた ${(rx.hits / Math.max(sec, 0.05)).toFixed(1)}回/秒` +
+      (allMs.length ? `・1回 ${Math.round(allMs.reduce((a, b) => a + b, 0) / allMs.length)}ms・${engineName === 'jsQR' ? '読む係 ' + opt.readers + '人' : engineName}` : `・${engineName}`) + `</small>`;
     renderGot();
     navigator.vibrate?.(150);
     if ($('autoStop').checked) { stopCam(); $('camWrap').classList.add('hidden'); }
@@ -12979,10 +12983,18 @@ let workerURL = null;
 const pool = [];
 function ensureWorkers(n) {
   if (!workerURL) workerURL = URL.createObjectURL(new Blob([$('jsqrSrc').textContent + `
+let oc = null, og = null;
 self.onmessage = e => {
   const d = e.data, t0 = performance.now();
-  const r = jsQR(new Uint8ClampedArray(d.buf), d.w, d.h, { inversionAttempts: 'dontInvert' });
-  self.postMessage({ data: r ? r.data : null, loc: r ? r.location : null, sx: d.sx, sy: d.sy, sc: d.sc, ms: performance.now() - t0 });
+  let px = d.buf ? new Uint8ClampedArray(d.buf) : null;
+  if (d.bmp) {                       // 切り出し・縮小はこちらでやる（画面側を軽く）
+    if (!oc) { oc = new OffscreenCanvas(d.w, d.h); og = oc.getContext('2d', { willReadFrequently: true }); }
+    if (oc.width !== d.w || oc.height !== d.h) { oc.width = d.w; oc.height = d.h; }
+    og.drawImage(d.bmp, 0, 0, d.w, d.h); d.bmp.close();
+    px = og.getImageData(0, 0, d.w, d.h).data;
+  }
+  const r = jsQR(px, d.w, d.h, { inversionAttempts: 'dontInvert' });
+  self.postMessage({ data: r ? r.data : null, loc: r ? r.location : null, ver: r ? r.version : 0, sx: d.sx, sy: d.sy, sc: d.sc, ms: performance.now() - t0 });
 };`], { type: 'text/javascript' }));
   while (pool.length < n) {
     const w = { wk: new Worker(workerURL), busy: false };
@@ -13055,35 +13067,42 @@ $('camSwitch').onclick = async () => {
 
 const scv = document.createElement('canvas'), sg = scv.getContext('2d', { willReadFrequently: true });
 let engineName = '', lastHit = 0, lastPost = 0, qrBox = null;
+let useBitmap = false;   // createImageBitmap 方式はためしたら遅かったので使わない
+const allMs = [];
 const decodeMs = [];
 function onWorkerResult(w, r) {
   w.busy = false;
   decodeMs.push(r.ms); if (decodeMs.length > 20) decodeMs.shift();
+  if (rx && !rx.done) allMs.push(r.ms);
   if (!r.data) return;
   lastHit = performance.now();
-  if (r.loc) {     // 見つかった場所を覚えて、次はそのまわりだけ読む
+  if (r.loc) {     // 見つかった場所と細かさを覚えて、次はそのまわりだけ、ちょうどいい大きさで読む
     const L = r.loc, xs = [L.topLeftCorner.x, L.topRightCorner.x, L.bottomLeftCorner.x, L.bottomRightCorner.x], ys = [L.topLeftCorner.y, L.topRightCorner.y, L.bottomLeftCorner.y, L.bottomRightCorner.y];
-    qrBox = { x0: r.sx + Math.min(...xs) / r.sc, y0: r.sy + Math.min(...ys) / r.sc, x1: r.sx + Math.max(...xs) / r.sc, y1: r.sy + Math.max(...ys) / r.sc, t: lastHit };
+    qrBox = { x0: r.sx + Math.min(...xs) / r.sc, y0: r.sy + Math.min(...ys) / r.sc, x1: r.sx + Math.max(...xs) / r.sc, y1: r.sy + Math.max(...ys) / r.sc, t: lastHit, mods: 17 + 4 * (r.ver || 25) };
   }
   handleText(r.data);
 }
 function postFrame(v, w) {
   const now = performance.now();
   const VW = v.videoWidth, VH = v.videoHeight;
-  // こまかいQRほど縮めすぎると点がつぶれるので、細かさに合わせて読む大きさを変える
-  const dens = rx ? rx.B : 800;
-  let sx = 0, sy = 0, sw = VW, sh = VH, maxSide = dens > 800 ? 1280 : 960;
+  let sx = 0, sy = 0, sw = VW, sh = VH;
+  let sc = Math.min(1, 960 / Math.max(VW, VH));             // 全体をさがすときは 960px
   if (qrBox && now - qrBox.t < 1000) {
-    const bw = qrBox.x1 - qrBox.x0, bh = qrBox.y1 - qrBox.y0, m = Math.max(bw, bh) * 0.3;
+    const bw = qrBox.x1 - qrBox.x0, bh = qrBox.y1 - qrBox.y0, side = Math.max(bw, bh), m = side * 0.3;
     sx = Math.max(0, qrBox.x0 - m); sy = Math.max(0, qrBox.y0 - m);
     sw = Math.min(VW, qrBox.x1 + m) - sx; sh = Math.min(VH, qrBox.y1 + m) - sy;
-    maxSide = dens > 800 ? 1200 : 760;
+    sc = Math.min(1, (qrBox.mods + 2) * 3.5 / side);         // 点1つ ≒ 3.5px
   }
-  const sc = Math.min(1, maxSide / Math.max(sw, sh));
   const cw = Math.max(1, Math.round(sw * sc)), ch = Math.max(1, Math.round(sh * sc));
+  w.busy = true; lastPost = now;
+  if (useBitmap) {
+    createImageBitmap(v, sx, sy, sw, sh).then(bmp => {
+      w.wk.postMessage({ w: cw, h: ch, bmp, sx, sy, sc }, [bmp]);
+    }).catch(() => { useBitmap = false; w.busy = false; });
+    return;
+  }
   scv.width = cw; scv.height = ch; sg.drawImage(v, sx, sy, sw, sh, 0, 0, cw, ch);
   const id = sg.getImageData(0, 0, cw, ch);
-  w.busy = true; lastPost = now;
   w.wk.postMessage({ w: cw, h: ch, buf: id.data.buffer, sx, sy, sc }, [id.data.buffer]);
 }
 async function scanLoop() {
