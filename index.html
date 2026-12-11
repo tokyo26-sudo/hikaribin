@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ひかり便 v0.4</title>
+<title>ひかり便 v0.5</title>
 <style>
   :root{--bg:#f6f4ee;--ink:#222;--sub:#777;--acc:#e8a317;--acc2:#2a7de1;--ok:#2aa36b;--card:#fff;--line:#ddd}
   *{box-sizing:border-box}
@@ -63,7 +63,7 @@
 </head>
 <body>
 <header>
-  <h1>ひかり<span>便</span></h1><span class="ver">v0.4</span>
+  <h1>ひかり<span>便</span></h1><span class="ver">v0.5</span>
   <div class="tabs"><button id="tabSend" class="on">送る</button><button id="tabRecv">受けとる</button></div>
 </header>
 
@@ -84,11 +84,11 @@
       </div></div>
     <div class="row"><span class="lbl">QRの細かさ</span>
       <div class="seg" id="segDens">
-        <button data-v="400">ふつう</button><button data-v="800" class="on">こまかい</button><button data-v="1200">もっと</button><button data-v="1600">さらに</button>
+        <button data-v="400">ふつう</button><button data-v="800">こまかい</button><button data-v="1200">もっと</button><button data-v="1600" class="on">さらに</button>
       </div></div>
     <div class="row"><span class="lbl">パラパラ</span>
       <div class="seg" id="segSpeed">
-        <button data-v="500">ゆっくり</button><button data-v="300" class="on">ふつう</button><button data-v="180">はやい</button><button data-v="120">もっと</button>
+        <button data-v="500">ゆっくり</button><button data-v="300">ふつう</button><button data-v="180">はやい</button><button data-v="120" class="on">もっと</button><button data-v="100">100ms</button><button data-v="80">80ms</button>
       </div></div>
     <div class="est" id="est">ファイルをえらんでね</div>
   </div>
@@ -12554,7 +12554,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
 <script>
 'use strict';
-const VER = '0.4';
+const VER = '0.5';
 const $ = id => document.getElementById(id);
 
 /* ================= base45 (RFC 9285) ================= */
@@ -12699,7 +12699,7 @@ async function shrinkImage(file, maxPx) {
 
 /* ================= 送る ================= */
 let files = [];            // {file, url}
-let opt = { size: -100, dens: 800, speed: 300, readers: 3 };
+let opt = { size: -100, dens: 1600, speed: 120, readers: 3 };
 let prepared = null;       // {z, K, B, L, sess, items}
 let sendTimer = null, wakeLock = null;
 
@@ -12789,18 +12789,26 @@ $('startSend').onclick = async () => {
   if (!prepared) return;
   $('sendView').classList.add('on');
   try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (e) {}
-  let seed = 0; const t0 = performance.now();
+  let seed = 0, last = 0; const t0 = performance.now(), shown = [];
   const step = () => {
     const n = drawQR(makePacket(seed));
+    const now = performance.now();
+    shown.push(now); while (shown.length && now - shown[0] > 2000) shown.shift();
     const { K } = prepared;
     $('sendInfo').textContent = (K <= DENSE_MAX ? (seed < K ? `そのまま ${seed + 1}/${K}` : `まぜ #${seed - K + 1}`) : `まぜ #${seed + 1}（必要 約${Math.ceil(K * 1.08)}）`) +
-      `　QR ${n}×${n}　${((performance.now() - t0) / 1000).toFixed(1)}秒`;
+      `　QR ${n}×${n}　${((now - t0) / 1000).toFixed(1)}秒　実際 ${(shown.length / Math.min(2, (now - t0) / 1000 || 1)).toFixed(1)}まい/秒`;
     seed++;
   };
-  step(); sendTimer = setInterval(step, opt.speed);
+  // 画面の書きかえ（60Hzなど）に合わせて出す：QRが半分だけ変わった状態を撮られにくい
+  const loop = now => {
+    if (!sendTimer) return;
+    if (now - last >= opt.speed - 8) { last = now; step(); }
+    sendTimer = requestAnimationFrame(loop);
+  };
+  sendTimer = requestAnimationFrame(loop);
 };
 $('stopSend').onclick = () => {
-  clearInterval(sendTimer); sendTimer = null;
+  cancelAnimationFrame(sendTimer); sendTimer = null;
   $('sendView').classList.remove('on');
   try { wakeLock?.release(); } catch (e) {} wakeLock = null;
 };
