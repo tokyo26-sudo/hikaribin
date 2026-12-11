@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ひかり便 v0.2</title>
+<title>ひかり便 v0.3</title>
 <style>
   :root{--bg:#f6f4ee;--ink:#222;--sub:#777;--acc:#e8a317;--acc2:#2a7de1;--ok:#2aa36b;--card:#fff;--line:#ddd}
   *{box-sizing:border-box}
@@ -63,7 +63,7 @@
 </head>
 <body>
 <header>
-  <h1>ひかり<span>便</span></h1><span class="ver">v0.2</span>
+  <h1>ひかり<span>便</span></h1><span class="ver">v0.3</span>
   <div class="tabs"><button id="tabSend" class="on">送る</button><button id="tabRecv">受けとる</button></div>
 </header>
 
@@ -84,7 +84,7 @@
       </div></div>
     <div class="row"><span class="lbl">QRの細かさ</span>
       <div class="seg" id="segDens">
-        <button data-v="400">ふつう</button><button data-v="800" class="on">こまかい</button>
+        <button data-v="400">ふつう</button><button data-v="800" class="on">こまかい</button><button data-v="1200">もっと</button><button data-v="1600">さらに</button>
       </div></div>
     <div class="row"><span class="lbl">パラパラ</span>
       <div class="seg" id="segSpeed">
@@ -109,6 +109,10 @@
       <select class="btn" id="camSel" style="max-width:100%" disabled><option>（カメラ開始すると選べる）</option></select>
       <button class="btn" id="recvReset">リセット</button>
     </div>
+    <div class="row"><span class="lbl">読む係</span>
+      <div class="seg" id="segReaders"><button data-v="1">省エネ1人</button><button data-v="2">ふつう2人</button><button data-v="3" class="on">全力3人</button></div>
+    </div>
+    <div class="row"><label style="font-size:13px"><input type="checkbox" id="autoStop" checked> 完成したらカメラを止める（電池にやさしい）</label></div>
     <div class="camwrap hidden" id="camWrap"><video id="video" playsinline muted></video><div class="flash" id="flash"></div></div>
     <div class="note" id="engine"></div>
   </div>
@@ -12550,7 +12554,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
 <script>
 'use strict';
-const VER = '0.2';
+const VER = '0.3';
 const $ = id => document.getElementById(id);
 
 /* ================= base45 (RFC 9285) ================= */
@@ -12695,7 +12699,7 @@ async function shrinkImage(file, maxPx) {
 
 /* ================= 送る ================= */
 let files = [];            // {file, url}
-let opt = { size: -100, dens: 800, speed: 300 };
+let opt = { size: -100, dens: 800, speed: 300, readers: 3 };
 let prepared = null;       // {z, K, B, L, sess, items}
 let sendTimer = null, wakeLock = null;
 
@@ -12706,6 +12710,7 @@ function segSetup(id, key) {
     opt[key] = +b.dataset.v; prepare();
   });
 }
+$('segReaders').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; [...$('segReaders').children].forEach(x => x.classList.toggle('on', x === b)); opt.readers = +b.dataset.v; });
 segSetup('segSize', 'size'); segSetup('segDens', 'dens'); segSetup('segSpeed', 'speed');
 
 $('pickBtn').onclick = () => $('fileIn').click();
@@ -12804,7 +12809,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 
 /* ================= 受けとる ================= */
-let stream = null, facing = 'environment', camId = null, mirrorManual = null, detector = null, worker = null, scanning = false;
+let stream = null, facing = 'environment', camId = null, mirrorManual = null, detector = null, scanning = false;
 let rx = null;                      // 受信中のセッション
 const doneSess = new Set();
 const received = [];                // {name,type,bytes,url}
@@ -12908,6 +12913,7 @@ async function finish() {
     $('recvMsg').innerHTML = `✅ 完成！ ${fs.length}こ・${fmtKB(raw.length)}を ${sec.toFixed(1)}秒（${kbs.toFixed(1)}KB/秒）。QR ${rx.used}まい使用／必要 ${rx.K}まい`;
     renderGot();
     navigator.vibrate?.(150);
+    if ($('autoStop').checked) { stopCam(); $('camWrap').classList.add('hidden'); }
   } catch (e) { $('recvMsg').textContent = 'ひらけなかった：' + e.message; }
 }
 
@@ -12944,6 +12950,7 @@ setInterval(() => {
   while (hitTimes.length && now - hitTimes[0] > 2000) hitTimes.shift();
   while (newTimes.length && now - newTimes[0] > 2000) newTimes.shift();
   $('mFps').textContent = (hitTimes.length / 2).toFixed(1);
+  if (stream) $('engine').textContent = engineText();
   $('mNew').textContent = (newTimes.length / 2).toFixed(1);
   if (rx) {
     const pct = rx.nKnown / rx.K * 100;
@@ -12962,17 +12969,26 @@ async function setupEngine() {
   if ('BarcodeDetector' in window) {
     try {
       const fm = await BarcodeDetector.getSupportedFormats();
-      if (fm.includes('qr_code')) { detector = new BarcodeDetector({ formats: ['qr_code'] }); $('engine').textContent = '読みとり：BarcodeDetector（はやい方）'; return; }
+      if (fm.includes('qr_code')) { detector = new BarcodeDetector({ formats: ['qr_code'] }); engineName = 'BarcodeDetector'; return; }
     } catch (e) {}
   }
-  const src = $('jsqrSrc').textContent + `
+  engineName = 'jsQR';
+}
+// jsQR の読む係（Worker）を必要な人数だけ用意
+let workerURL = null;
+const pool = [];
+function ensureWorkers(n) {
+  if (!workerURL) workerURL = URL.createObjectURL(new Blob([$('jsqrSrc').textContent + `
 self.onmessage = e => {
-  const { w, h, buf } = e.data;
-  const r = jsQR(new Uint8ClampedArray(buf), w, h, { inversionAttempts: 'dontInvert' });
-  self.postMessage(r ? r.data : null);
-};`;
-  worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
-  $('engine').textContent = '読みとり：jsQR（Worker）';
+  const d = e.data, t0 = performance.now();
+  const r = jsQR(new Uint8ClampedArray(d.buf), d.w, d.h, { inversionAttempts: 'dontInvert' });
+  self.postMessage({ data: r ? r.data : null, loc: r ? r.location : null, sx: d.sx, sy: d.sy, sc: d.sc, ms: performance.now() - t0 });
+};`], { type: 'text/javascript' }));
+  while (pool.length < n) {
+    const w = { wk: new Worker(workerURL), busy: false };
+    w.wk.onmessage = e => onWorkerResult(w, e.data);
+    pool.push(w);
+  }
 }
 
 const isMobile = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
@@ -13019,8 +13035,7 @@ async function startCam() {
   $('camWrap').classList.remove('hidden'); $('camSwitch').disabled = devs.length < 2 && !isMobile; $('mirrorBtn').disabled = false;
   $('camStart').textContent = '📷 カメラ停止';
   $('engine').dataset.res = `${v.videoWidth}×${v.videoHeight}`;
-  if (!detector && !worker) await setupEngine();
-  $('engine').textContent = $('engine').textContent.replace(/　カメラ.*$/, '') + `　カメラ ${v.videoWidth}×${v.videoHeight}`;
+  if (!engineName) await setupEngine();
   scanning = true; scanLoop();
 }
 function stopCam() {
@@ -13039,26 +13054,72 @@ $('camSwitch').onclick = async () => {
 };
 
 const scv = document.createElement('canvas'), sg = scv.getContext('2d', { willReadFrequently: true });
+let engineName = '', lastHit = 0, lastPost = 0, qrBox = null;
+const decodeMs = [];
+function onWorkerResult(w, r) {
+  w.busy = false;
+  decodeMs.push(r.ms); if (decodeMs.length > 20) decodeMs.shift();
+  if (!r.data) return;
+  lastHit = performance.now();
+  if (r.loc) {     // 見つかった場所を覚えて、次はそのまわりだけ読む
+    const L = r.loc, xs = [L.topLeftCorner.x, L.topRightCorner.x, L.bottomLeftCorner.x, L.bottomRightCorner.x], ys = [L.topLeftCorner.y, L.topRightCorner.y, L.bottomLeftCorner.y, L.bottomRightCorner.y];
+    qrBox = { x0: r.sx + Math.min(...xs) / r.sc, y0: r.sy + Math.min(...ys) / r.sc, x1: r.sx + Math.max(...xs) / r.sc, y1: r.sy + Math.max(...ys) / r.sc, t: lastHit };
+  }
+  handleText(r.data);
+}
+function postFrame(v, w) {
+  const now = performance.now();
+  const VW = v.videoWidth, VH = v.videoHeight;
+  // こまかいQRほど縮めすぎると点がつぶれるので、細かさに合わせて読む大きさを変える
+  const dens = rx ? rx.B : 800;
+  let sx = 0, sy = 0, sw = VW, sh = VH, maxSide = dens > 800 ? 1280 : 960;
+  if (qrBox && now - qrBox.t < 1000) {
+    const bw = qrBox.x1 - qrBox.x0, bh = qrBox.y1 - qrBox.y0, m = Math.max(bw, bh) * 0.3;
+    sx = Math.max(0, qrBox.x0 - m); sy = Math.max(0, qrBox.y0 - m);
+    sw = Math.min(VW, qrBox.x1 + m) - sx; sh = Math.min(VH, qrBox.y1 + m) - sy;
+    maxSide = dens > 800 ? 1200 : 760;
+  }
+  const sc = Math.min(1, maxSide / Math.max(sw, sh));
+  const cw = Math.max(1, Math.round(sw * sc)), ch = Math.max(1, Math.round(sh * sc));
+  scv.width = cw; scv.height = ch; sg.drawImage(v, sx, sy, sw, sh, 0, 0, cw, ch);
+  const id = sg.getImageData(0, 0, cw, ch);
+  w.busy = true; lastPost = now;
+  w.wk.postMessage({ w: cw, h: ch, buf: id.data.buffer, sx, sy, sc }, [id.data.buffer]);
+}
 async function scanLoop() {
   const v = $('video');
   while (scanning) {
-    if (v.readyState >= 2) {
+    if (v.readyState >= 2 && v.videoWidth) {
       try {
         if (detector) {
           const codes = await detector.detect(v);
+          if (codes.length) lastHit = performance.now();
           for (const c of codes) handleText(c.rawValue);
         } else {
-          const sc = Math.min(1, 960 / Math.max(v.videoWidth, v.videoHeight));
-          const w = Math.round(v.videoWidth * sc), h = Math.round(v.videoHeight * sc);
-          scv.width = w; scv.height = h; sg.drawImage(v, 0, 0, w, h);
-          const id = sg.getImageData(0, 0, w, h);
-          const res = await new Promise(r => { worker.onmessage = e => r(e.data); worker.postMessage({ w, h, buf: id.data.buffer }, [id.data.buffer]); });
-          if (res) handleText(res);
+          const now = performance.now();
+          const idle = now - lastHit > 2000;                  // 2秒QRがないときは省エネ
+          const limit = idle ? 1 : opt.readers;
+          ensureWorkers(opt.readers);
+          if (!(idle && now - lastPost < 200)) {
+            const w = pool.slice(0, limit).find(x => !x.busy);
+            if (w) postFrame(v, w);
+          }
         }
       } catch (e) {}
     }
     await new Promise(r => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(() => r()) : requestAnimationFrame(() => r())));
   }
+}
+function engineText() {
+  const v = $('video');
+  if (!engineName) return '';
+  let t = '読みとり：' + (engineName === 'jsQR' ? `jsQR（読む係 ${opt.readers}人）` : 'BarcodeDetector（はやい方）');
+  if (engineName === 'jsQR' && decodeMs.length) {
+    const idle = performance.now() - lastHit > 2000;
+    t += `　1回 ${Math.round(decodeMs.reduce((a, b) => a + b, 0) / decodeMs.length)}ms` + (idle ? '　（待機中・省エネ）' : '');
+  }
+  if (v.videoWidth) t += `　カメラ ${v.videoWidth}×${v.videoHeight}`;
+  return t;
 }
 
 /* ================= タブ ================= */
